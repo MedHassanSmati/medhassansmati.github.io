@@ -52,11 +52,12 @@ body.drive #intro{opacity:0;visibility:hidden}
 @media(max-height:560px){.sg{width:256px;height:63px;padding-left:42px}.sg i{display:none}.signs{gap:4px;padding-bottom:12px}#intro h1{top:5vh}}
 </style>
 <section id="intro">
+  <i data-langs></i>
   <h1><img src="ui/name.webp" width="1141" height="275" alt="Hassan"><span class="sr"> Smati</span></h1>
   <div class="who"><p class="role">Senior Unity developer</p><p>6+ years: Steam, mobile and web games</p><div id="bar"><i></i></div><p class="how" id="how"></p></div>
   <div class="signs">
     <button id="start" class="sg red" disabled><b>Loading island…</b><i>Arrow keys or WASD</i></button>
-    <button id="tourB" class="sg yel" disabled><b>60-second tour</b><i>Sit back, the car drives</i></button>
+    <button id="tourB" class="sg yel" disabled><b>Take the tour</b><i>Sit back, the car drives</i></button>
     <button data-list class="sg wht"><b>See all games</b><i>No driving needed</i></button>
     <span class="post"></span>
   </div>
@@ -82,7 +83,7 @@ body.drive .hud{opacity:1;pointer-events:auto}
 #card h2{font-size:38px;color:var(--blue)}
 .meta{font-weight:500;font-size:15px}
 .proof{background:var(--sand);border-radius:12px;padding:10px 14px;font-weight:600}
-.did{margin:0;padding-left:20px;display:grid;gap:5px}
+.did{margin:0;padding-inline-start:20px;display:grid;gap:5px}
 .did li::marker{color:var(--red)}
 @media(max-width:720px){#card{left:10px;right:10px;top:auto;bottom:92px;width:auto;max-height:50vh;transform:translateY(calc(100% + 110px))}#card img{display:none}#card h2{font-size:30px}#card .in{padding:16px 18px 18px;gap:10px;font-size:15px}#nav{left:10px;right:10px;bottom:14px;max-width:none}#top{padding:10px}#top button{min-height:44px;padding:0 14px;font-size:15px}#home{font-size:22px;padding-top:4px}}
 #fade{position:fixed;inset:0;background:#0a4c9c;opacity:0;pointer-events:none;transition:opacity .25s;z-index:2}
@@ -90,7 +91,7 @@ body.drive .hud{opacity:1;pointer-events:auto}
 </style>
 <div id="fade"></div>
 <div id="stick" hidden><i></i></div>
-<header class="hud" id="top"><button id="home">Hassan Smati</button><div><button class="alt" id="mute"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5v5h3.5L11 17.5v-13L6.5 8.5z" fill="currentColor"/><path class="on" d="M14.5 8a4.2 4.2 0 0 1 0 6M17 5.3a8 8 0 0 1 0 11.4"/><path class="off" d="m14.8 8.6 5 5m0-5-5 5"/></svg></button><button class="alt" data-list>All games</button><button class="go" id="contactBtn">Contact</button></div></header>
+<header class="hud" id="top"><button id="home">Hassan Smati</button><div><button class="alt" id="mute"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5v5h3.5L11 17.5v-13L6.5 8.5z" fill="currentColor"/><path class="on" d="M14.5 8a4.2 4.2 0 0 1 0 6M17 5.3a8 8 0 0 1 0 11.4"/><path class="off" d="m14.8 8.6 5 5m0-5-5 5"/></svg></button><i data-langs></i><button class="alt" data-list>All games</button><button class="go" id="contactBtn">Contact</button></div></header>
 <p class="hud" id="hint" role="status"></p>
 <nav class="hud" id="nav" aria-label="Drive to a game">
   <button id="prev" aria-label="Previous stop"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M13 3 6 10l7 7" fill="none" stroke="currentColor" stroke-width="3"/></svg></button>
@@ -203,7 +204,7 @@ body.tour #nav,body.tour #tools,body.race #nav,body.race #tools{display:none}
 @media(max-width:720px){.about .wrap,.g,.work .wrap,.ai .wrap{grid-template-columns:minmax(0,1fr)}.hero{aspect-ratio:auto;height:62vw;min-height:250px}.about .wrap{gap:0}.pola{order:-1;justify-self:center;width:210px;margin-top:-54px;padding:9px 9px 0}.pola figcaption{font-size:19px;padding:11px 0 8px}.about p{font-size:17px}.job{grid-template-columns:minmax(0,1fr)}.job p{grid-column:1}}
 </style>
 <main id="list" hidden>
-  <div class="bar"><div class="wrap"><b>Hassan Smati</b><button class="alt" id="back">Back to the island</button></div></div>
+  <div class="bar"><div class="wrap"><b>Hassan Smati</b><i data-langs></i><button class="alt" id="back">Back to the island</button></div></div>
   <section class="hero"><h2>I build the parts of a game you can feel.</h2></section>
   <section class="about"><div class="wrap">
     <div class="t"><p>Senior Unity developer in Tunis, open to remote work anywhere. In 6+ years I have worked on multiplayer netcode, vehicle physics, AI and game UI, for Steam, mobile and WebGL.</p>
@@ -221,8 +222,17 @@ body.tour #nav,body.tour #tools,body.race #nav,body.race #tools{display:none}
     <div class="row"><button class="go" data-copy>Copy email</button><a class="btn alt" data-cv target="_blank" rel="noopener">Download CV</a><a class="btn alt" href="https://www.linkedin.com/in/mohamed-smati/" target="_blank" rel="noopener">LinkedIn</a></div><p style="font-size:14px"><a href="sound-credits.txt" target="_blank" rel="noopener">Sound credits</a></p></div></section>
 </main>
 
-<script src="data.js?v=3"></script>
-<script src="ui.js?v=3"></script>
-<script type="module">import("./world.js?v=3").catch(e => { console.error(e); UI.noWorld(); });</script>
+<style>
+.lang{display:flex;background:#fff;border-radius:12px;padding:3px;gap:2px;direction:ltr;flex:none}
+.lang button{background:none;color:var(--blue);min-height:42px;min-width:44px;padding:0 10px;font-size:15px;border-radius:9px}.lang button:hover{background:var(--sky)}.lang [aria-pressed=true]{background:var(--blue)!important;color:#fff}
+#intro .lang{position:absolute;right:16px;top:14px;z-index:2}
+#list .bar .lang{margin-inline-start:auto}
+[dir=rtl] :is(#top,#nav,#tools,#found,#mapA,.sl,#setups,#live){direction:ltr}[dir=rtl] .pin span,[dir=rtl] #autoName{direction:rtl;unicode-bidi:plaintext}
+[dir=rtl] .mail{direction:ltr;text-align:right}[dir=rtl] .gh{text-align:left;justify-content:end;justify-items:end}[dir=rtl] .pola figcaption{direction:rtl}@media(max-width:720px){#top .lang,#list .bar b{display:none}#list .bar .lang{margin:0}#intro .lang{right:auto;top:auto;left:50%;bottom:266px;transform:translateX(-50%)}}[dir=rtl] .about .wrap{direction:ltr}[dir=rtl] .about .t{direction:rtl}[dir=rtl] #mapBox header{padding:6px 20px 6px 6px}
+</style>
+<script src="data.js?v=4"></script>
+<script src="i18n.js?v=4"></script>
+<script src="ui.js?v=4"></script>
+<script type="module">import("./world.js?v=4").catch(e => { console.error(e); UI.noWorld(); });</script>
 </body>
 </html>

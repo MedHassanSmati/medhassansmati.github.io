@@ -34,8 +34,8 @@ const STOPS = [
   { id: 'contact', name: 'Contact', img: 'img/hassan.jpg', kind: 'Open to remote Unity work and freelance projects',
     role: 'medhassansmati@gmail.com', did: [], link: ['LinkedIn', 'https://www.linkedin.com/in/mohamed-smati/'] }
 ];
-// the 60-second tour: these stops, in this order
-const TOUR = ['rogue', 'saniboy', 'skills', 'contact'];
+// the tour: up the Steam road, down the mobile road next to it, then the middle road to the lighthouse
+const TOUR = ['rogue', 'autonomica', 'gambit', 'bananaclip', 'trenches', 'fuel', 'balance', 'liquid', 'saniboy', 'skills', 'ai', 'cv', 'contact'];
 // car setups, 0 to 100
 const TUNE = [['grip', 'Grip', 'Slides', 'Sticks'], ['engine', 'Engine', 'Calm', 'Wild'], ['susp', 'Suspension', 'Soft', 'Stiff'], ['steer', 'Steering', 'Slow', 'Sharp']];
 const SETUPS = { Standard: [50, 50, 50, 50], Drift: [8, 75, 40, 85], Rally: [38, 60, 6, 60], Race: [95, 100, 96, 70] };
@@ -64,4 +64,4 @@ const AI = [
   ['Art drafts', 'Icons, UI and sprites in ChatGPT, then cleaned for the game'],
   ['Testing', 'Automatic play tests that find bugs before players do']
 ];
-const AINOTE = 'I use Claude and ChatGPT every day. I design the game, check the code and test the result. This island is one example.';
+let AINOTE = 'I use Claude and ChatGPT every day. I design the game, check the code and test the result. This island is one example.';
