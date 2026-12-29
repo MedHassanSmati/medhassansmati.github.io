@@ -151,7 +151,7 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from
   // ---------- stops ----------
   const load = new T.LoadingManager(), tex = new T.TextureLoader(load), spin = [];
   let ready = 0;
-  const bar = document.querySelector('#bar i'); load.onProgress = (u, n, t) => { bar.style.width = 10 + 90 * n / t + '%'; };
+  UI.load(.82, 'Building the island'); load.onProgress = (u, n, t) => UI.load(.82 + .14 * n / t);
   const lam = (c, o, k = 0) => real(new T.MeshStandardMaterial({ color: c, roughness: .62, ...o }), { local: true, lite: phone, kind: k });
   function sign(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; const go = () => { const g = c.getContext('2d'); if (RTL) g.direction = 'rtl'; draw(g, w, h); t.needsUpdate = true; }; go(); if (document.fonts) document.fonts.load('60px Lalezar', RTL ? 'aعب' : 'a').then(go).catch(() => {}); return t; }
   const fit = (g, s, w, size) => { do { g.font = `${size}px Lalezar, sans-serif`; size -= 4; } while (g.measureText(s).width > w && size > 10); };
@@ -533,14 +533,18 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from
 
   let last = 0, time = 0;
   function frame(dt) { time += dt; resize(); const n = max(1, Math.ceil(dt / .017)); for (let i = 0; i < n; i++) step(dt / n, time); pose(dt, time); camera(dt, time); cam.updateMatrixWorld(); films(dt); gauges(dt); hum(dt); vfx.step(dt); look_.step(dt); if (!calm && RU.uW.value <= 0) look_.state.punch = max(look_.state.punch, .32 * max(0, min(1, (abs(S.v) - 13) / 16)) * (1 - look)); wipeStep(dt); }
-  function loop(ms) { requestAnimationFrame(loop); const raw = ms - last, dt = min(.05, raw / 1000 || .016); last = ms; if (listOpen() || document.hidden || window.__hold) return; frame(dt); draw(); if (time > 2) pace(raw); }
+  function loop(ms) { requestAnimationFrame(loop); const raw = ms - last, dt = min(.05, raw / 1000 || .016); last = ms; if (!shown || listOpen() || document.hidden || window.__hold) return; frame(dt); draw(); if (time > 2) pace(raw); }
 
   // ---------- start ----------
   const btn = document.getElementById('start');
   function begin() { mode = 'drive'; music(); turnK = calm ? 9 : .6; if (calm) snap = true; document.body.classList.add('drive'); btn.blur(); UI.hint(tr_(phone ? 'Drag to drive, or open the map and the car goes there itself.' : 'Arrow keys or WASD to drive. Press M for the map and the car goes there itself.'), 9000); }
   music(); btn.onclick = begin;
-  const on = () => { if (ready++) return; bar.style.width = '100%'; btn.disabled = el('tourB').disabled = false; btn.querySelector('b').textContent = tr_('Start driving'); document.getElementById('bar').style.visibility = 'hidden'; };
-  load.onLoad = () => leafy.then(on); load.onError = () => {}; setTimeout(on, 9000);
+  // the loading screen goes away only after the island has really been drawn, so nobody sees an empty page
+  let shown = false;
+  const on = () => { if (ready++) return; UI.load(.97, 'Almost ready'); let n = 0;
+    const warm = () => { if (n++ < 4) { frame(.016); draw(); setTimeout(() => requestAnimationFrame(warm), 30); return; } time = 0; shown = true; btn.disabled = el('tourB').disabled = false; UI.load(1); };
+    setTimeout(warm, 60); };
+  load.onLoad = () => leafy.then(on); load.onError = () => {}; setTimeout(on, 25000);
   window.__world = { RU, river, sun, S, frame, render: draw, vfx, look: look_, R, scene, cam, pace, q: () => qi, begin, STOPS, GATES, pads, traffic, grass, hgt, way, race: () => race, hits, info: () => R.info.render, key };
   requestAnimationFrame(loop);
 })();

@@ -72,7 +72,10 @@ UI.list = on => {
   if (on) { $('#list').scrollTop = 0; $('#back').focus({ preventScroll: true }); }
   try { history.replaceState(null, '', on ? '#games' : '#island'); } catch (e) {}
 };
-UI.noWorld = () => { $('#start').hidden = $('#tourB').hidden = true; $('#bar').hidden = true; $('#back').hidden = true; $('#how').textContent = tr_('The 3D island needs WebGL, which is off in this browser. All the games are in the list.'); UI.list(true); };
+// loading screen: v is 0 to 1, and it never goes back
+let loadV = 0;
+UI.load = (v, t) => { if (v < loadV) return; loadV = v; $('#bar i').style.transform = `scaleX(${v})`; $('#loadN').textContent = Math.round(v * 100) + '%'; if (t) $('#loadT').textContent = tr_(t); if (v >= 1) { body.classList.remove('loading'); setTimeout(() => { $('#load').hidden = true; }, 700); } };
+UI.noWorld = () => { UI.load(1); $('#start').hidden = $('#tourB').hidden = true; $('#back').hidden = true; $('#how').textContent = tr_('The 3D island needs WebGL, which is off in this browser. All the games are in the list.'); UI.list(true); };
 
 const touch = matchMedia('(pointer:coarse)').matches;
 if (touch) $('#start i').textContent = tr_('Drag anywhere to drive');
