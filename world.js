@@ -2,7 +2,7 @@
 import * as THREE from './three.module.min.js';
 import { Look } from './look.js';
 import { makeVfx } from './vfx.js';
-import { createAudio } from './audio.js';
+import { createAudio } from './audio.js?v=3';
 import pack from './pack.js';
 import CAR from './car.js';
 import MODELS, { PALETTE } from './models.js';
@@ -371,7 +371,7 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from
   const A = createAudio({ pack, store: 'smati-sound', light: phone }); A.near = 14; A.far = 90; A.listen(cam); window.__A = A; A.play('motor', { vol: 0 }); A.play('sea', { vol: 0 });   // decoded now, they start with the first touch
   // ---------- music: calm tune from recorded instruments, loaded after the island is ready ----------
   let musicOn = true; try { musicOn = localStorage.getItem('smati-music') !== 'off'; } catch (e) {} const musicB = document.getElementById('musicB'), MV = .85; let songOK = null;
-  const music = () => { musicB.setAttribute('aria-pressed', musicOn); musicB.setAttribute('aria-label', musicOn ? 'Turn music off' : 'Turn music on'); if (mode !== 'drive') return; if (!musicOn) { A.music(null); return; } (songOK ||= import('./music.js').then(m => A.add(m.default))).then(() => { if (musicOn) { A.volume('music', MV); A.music('sunset'); } }).catch(() => {}); };
+  const music = () => { musicB.setAttribute('aria-pressed', musicOn); musicB.setAttribute('aria-label', musicOn ? 'Turn music off' : 'Turn music on'); if (mode !== 'drive') return; if (!musicOn) { A.music(null); return; } (songOK ||= import('./music.js?v=3').then(m => A.add(m.default))).then(() => { if (musicOn) { A.volume('music', MV); A.music('sunset'); } }).catch(() => {}); };
   musicB.onclick = () => { musicOn = !musicOn; try { localStorage.setItem('smati-music', musicOn ? 'on' : 'off'); } catch (e) {} music(); musicB.blur(); };
   let mood_ = -1; const moodStep = () => { const m = race ? 1 : UI.shown >= 0 ? .5 : night > .5 ? .62 : abs(S.v) > 9 ? 1 : .8; if (m !== mood_) { mood_ = m; A.intensity(m); } };
   const snd = (n, vol = 1, at) => { if (mode === 'drive') A.play(n, { vol, at }); }; let retry = 0, engine = null, sea = null, sndT = 0;
