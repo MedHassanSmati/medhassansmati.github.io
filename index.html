@@ -31,23 +31,35 @@ button:disabled{opacity:.6;cursor:default}
 
 <style>
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#intro{position:fixed;inset:0 auto 0 0;width:min(44%,560px);background:var(--blue);color:#fff;padding:clamp(24px,4vw,56px);display:flex;flex-direction:column;justify-content:center;gap:20px;transition:transform .7s cubic-bezier(.7,0,.2,1);z-index:5}
-#intro h1{font-size:clamp(46px,6.4vw,88px)}
-#intro .role{font-size:clamp(19px,1.8vw,24px);font-weight:500;color:var(--sand)}
-#intro p{max-width:34ch;font-size:17px}
-#intro .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
-#intro .how{font-size:14px;color:#cfe3fa}
 #bar{height:4px;background:#ffffff33;border-radius:2px;overflow:hidden}#bar i{display:block;height:100%;width:4%;background:var(--sand);transition:width .2s}
-body.drive #intro{transform:translateX(-102%);visibility:hidden;transition:transform .7s cubic-bezier(.7,0,.2,1),visibility 0s .7s}
-@media(max-width:720px){#intro{inset:auto 0 0 0;width:auto;padding:24px 20px 28px;gap:12px;border-radius:22px 22px 0 0}#intro h1{font-size:50px}#intro p{font-size:16px}body.drive #intro{transform:translateY(102%)}}
+#intro{position:fixed;inset:0;z-index:5;pointer-events:none;color:#fff;transition:opacity .5s,visibility 0s .5s}
+#intro button{pointer-events:auto}
+#intro h1{position:absolute;left:0;right:0;top:13vh;display:grid;justify-items:center}#intro h1 img{display:block;width:min(56vw,118vh);height:auto;filter:drop-shadow(0 10px 14px #2a134a66);animation:drop .9s cubic-bezier(.2,1.25,.4,1) both}
+@keyframes drop{from{transform:translateY(-60vh) rotate(-4deg)}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.who{position:absolute;right:clamp(16px,3.4vw,56px);bottom:clamp(20px,5vh,52px);width:404px;aspect-ratio:624/154;background:url(ui/blue.webp) center/100% 100%;display:grid;align-content:center;justify-items:center;gap:5px;text-align:center;filter:drop-shadow(0 6px 8px #2a134a55)}
+.who p{font-size:15px;line-height:1.2;font-weight:500}#intro .role{font:400 28px/1 Lalezar,sans-serif;color:var(--sand);padding-top:4px}
+#bar{position:absolute;left:0;right:0;bottom:-12px}
+.signs{position:absolute;left:clamp(20px,4.4vw,76px);bottom:0;padding-bottom:clamp(26px,7vh,72px);display:grid;gap:8px;justify-items:start;isolation:isolate}
+.post{position:absolute;left:40px;top:-16px;bottom:0;width:20px;background:linear-gradient(90deg,#5d351d,#a8683a 40%,#7d4726);border-radius:7px 7px 0 0;z-index:-1;box-shadow:4px 0 8px #2a134a44}
+.sg{display:grid;justify-items:start;align-content:center;gap:3px;width:326px;height:81px;min-height:0;padding:2px 62px 0 52px;border-radius:0;text-align:left;background:center/100% 100% no-repeat;filter:drop-shadow(0 5px 5px #2a134a55);transition:transform .22s cubic-bezier(.3,1.6,.5,1)}
+.sg b{font:400 27px/1 Lalezar,sans-serif}.sg i{font:500 14px/1.15 "Readex Pro",sans-serif;font-style:normal}
+.sg.red{background-image:url(ui/red.webp);color:#fff6e2;transform:rotate(-2.2deg)}.sg.yel{background-image:url(ui/yel.webp);color:#3d2208;transform:translateX(16px) rotate(1.4deg)}.sg.wht{background-image:url(ui/wht.webp);color:#143f86;transform:translateX(-2px) rotate(-1deg)}
+.sg:hover,.sg:focus-visible{transform:translateX(22px)}.sg:focus-visible{outline:3px solid #fff;outline-offset:2px}.sg:disabled{opacity:1}
+#intro .how:empty{display:none}
+body.drive #intro{opacity:0;visibility:hidden}
+@media(max-width:720px){#intro h1{top:16.5vh}#intro h1 img{width:min(88vw,62vh)}.who{left:50%;right:auto;margin-left:-150px;bottom:auto;top:18px;width:300px}.who{gap:3px}.who p{font-size:12px}#intro .role{font-size:20px;padding-top:3px}.signs{left:50%;margin-left:-156px;padding-bottom:20px;gap:5px}.sg{width:296px;height:73px}.sg b{font-size:25px}}
+@media(max-height:560px){.sg{width:256px;height:63px;padding-left:42px}.sg i{display:none}.signs{gap:4px;padding-bottom:12px}#intro h1{top:5vh}}
 </style>
 <section id="intro">
-  <h1>Hassan Smati</h1>
-  <p class="role">Senior Unity developer</p>
-  <p>6+ years building games for Steam, mobile and the web. Take the car, or open the map and go straight to what you need.</p>
-  <div class="row"><button class="go" id="start" disabled>Loading island…</button><button class="sand" id="tourB" disabled>60-second tour</button><button class="alt" data-list>See all games</button></div>
-  <div id="bar"><i></i></div>
-  <p class="how" id="how">Arrow keys or WASD to drive. Space to brake.</p>
+  <h1><img src="ui/name.webp" width="1141" height="275" alt="Hassan"><span class="sr"> Smati</span></h1>
+  <div class="who"><p class="role">Senior Unity developer</p><p>6+ years: Steam, mobile and web games</p><div id="bar"><i></i></div><p class="how" id="how"></p></div>
+  <div class="signs">
+    <button id="start" class="sg red" disabled><b>Loading island…</b><i>Arrow keys or WASD</i></button>
+    <button id="tourB" class="sg yel" disabled><b>60-second tour</b><i>Sit back, the car drives</i></button>
+    <button data-list class="sg wht"><b>See all games</b><i>No driving needed</i></button>
+    <span class="post"></span>
+  </div>
 </section>
 
 <style>
@@ -156,20 +168,22 @@ body.tour #nav,body.tour #tools,body.race #nav,body.race #tools{display:none}
 <div class="hud" id="tour" hidden><b id="tourT"></b><button id="tourX">Stop</button><i id="tourP"></i></div>
 
 <style>
-#list{position:fixed;inset:0;background:#fff;overflow:auto;z-index:10;-webkit-overflow-scrolling:touch}
+#list{position:fixed;inset:0;background:#fff6e2;overflow:auto;z-index:10;-webkit-overflow-scrolling:touch}
 #list .wrap{max-width:1160px;margin:0 auto;padding-inline:clamp(16px,4vw,40px)}
 #list .bar{position:sticky;top:0;z-index:2;background:var(--blue);color:#fff}
 #list .bar .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:10px}
 #list .bar b{font:400 26px/1 Lalezar,sans-serif;padding-top:4px}
-.about{background:var(--sky)}
-.about .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,5vw,64px);align-items:end}
-.about .t{padding-block:clamp(32px,6vw,72px);display:grid;gap:18px}
-.about h2{font-size:clamp(38px,5.4vw,64px);color:var(--blue)}
-.about p{max-width:58ch;font-size:17px}
-.about img{width:100%;display:block;mix-blend-mode:multiply}
+.hero{position:relative;aspect-ratio:16/9;max-height:76vh;width:100%;background:url(ui/hero.webp) center 92%/cover}
+.hero h2{position:absolute;left:0;right:0;top:9%;padding-inline:4vw;text-align:center;font-size:clamp(30px,6.2vw,104px);line-height:.95;color:#fff6e2;text-shadow:0 .04em 0 #a8432a,0 .1em .3em #3a1b5e99}
+.about{position:relative}
+.about .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,5vw,64px);align-items:start}
+.about .t{padding-block:clamp(28px,4vw,52px);display:grid;gap:14px}
+.about p{max-width:56ch;font-size:19px}
+.pola{margin:clamp(-230px,-15vw,-60px) 0 0;background:#fff;padding:14px 14px 0;transform:rotate(3deg);box-shadow:0 14px 30px #3a1b5e55;border-radius:4px;justify-self:end;width:min(100%,360px);position:relative;z-index:1}
+.pola img{width:100%;height:auto;display:block}.pola figcaption{font:400 25px/1 Lalezar,sans-serif;color:var(--ink);text-align:center;padding:15px 0 12px}
 .games{padding-block:clamp(32px,5vw,64px);display:grid;gap:clamp(40px,6vw,76px)}
 .g{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(18px,3.5vw,44px);align-items:center}
-.g>img,.g>video,.g>.soon{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:18px;display:block}
+.g>img,.g>video,.g>.soon{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;display:block;border:10px solid #fff;box-shadow:0 10px 26px #3a1b5e40}@media(min-width:721px){.g:nth-of-type(even){grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}.g:nth-of-type(even)>:first-child{order:2}}.g:nth-of-type(odd)>:first-child{transform:rotate(-1deg)}.g:nth-of-type(even)>:first-child{transform:rotate(1deg)}
 .soon{background:var(--red);color:#fff;display:grid!important;place-items:center;font:400 clamp(36px,6vw,68px)/1 Lalezar,sans-serif}
 .g .x{display:grid;gap:12px;justify-items:start}
 .g h3{font-size:clamp(32px,3.6vw,46px);color:var(--blue)}
@@ -178,7 +192,7 @@ body.tour #nav,body.tour #tools,body.race #nav,body.race #tools{display:none}
 .work h2{font-size:clamp(34px,4vw,48px);margin-bottom:18px}
 .job{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:4px 14px;padding-block:14px;border-top:1px solid #ffffff40}
 .job span{color:var(--sand);font-weight:500}.job p{grid-column:2;font-size:15px;color:#dcebfb}
-.gh{font-size:clamp(38px,5vw,58px);color:var(--red);margin-bottom:-18px}
+.gh{width:min(100%,560px);aspect-ratio:625/152;display:grid;align-content:center;padding:.1em 0 0 min(76px,13vw);white-space:nowrap;font-size:clamp(25px,6vw,47px);background:center/100% 100% no-repeat url(ui/red.webp);color:#fff6e2;transform:rotate(-1.2deg);filter:drop-shadow(0 6px 6px #3a1b5e44);margin-bottom:-12px}.gh.m{background-image:url(ui/yel.webp);color:#3d2208;transform:rotate(1deg)}
 .ai{background:var(--sky);padding-block:clamp(36px,6vw,72px)}.ai .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px);align-items:start}.ai h2{font-size:clamp(34px,4vw,48px);color:var(--blue);margin-bottom:14px}.ai p{max-width:46ch;font-size:17px}.ai dt{font-size:18px}.ai dd{font-size:16px!important}
 .sk{display:grid;gap:14px}.sk b{color:var(--sand);display:block}
 .end{background:var(--sand);padding-block:clamp(40px,7vw,88px)}
@@ -186,15 +200,15 @@ body.tour #nav,body.tour #tools,body.race #nav,body.race #tools{display:none}
 .end h2{font-size:clamp(40px,6vw,72px);color:var(--blue)}
 .end .mail{font-size:clamp(18px,2.4vw,24px);font-weight:600;overflow-wrap:anywhere}
 .end .row{display:flex;flex-wrap:wrap;gap:12px}
-@media(max-width:720px){.about .wrap,.g,.work .wrap,.ai .wrap{grid-template-columns:minmax(0,1fr)}.about img{max-width:300px;margin:auto}.about .t{padding-bottom:0}.job{grid-template-columns:minmax(0,1fr)}.job p{grid-column:1}}
+@media(max-width:720px){.about .wrap,.g,.work .wrap,.ai .wrap{grid-template-columns:minmax(0,1fr)}.hero{aspect-ratio:auto;height:62vw;min-height:250px}.about .wrap{gap:0}.pola{order:-1;justify-self:center;width:210px;margin-top:-54px;padding:9px 9px 0}.pola figcaption{font-size:19px;padding:11px 0 8px}.about p{font-size:17px}.job{grid-template-columns:minmax(0,1fr)}.job p{grid-column:1}}
 </style>
 <main id="list" hidden>
   <div class="bar"><div class="wrap"><b>Hassan Smati</b><button class="alt" id="back">Back to the island</button></div></div>
+  <section class="hero"><h2>I build the parts of a game you can feel.</h2></section>
   <section class="about"><div class="wrap">
-    <div class="t"><h2>I build the parts of a game you can feel.</h2>
-      <p>Senior Unity developer in Tunis, open to remote work anywhere. In 6+ years I have worked on multiplayer netcode, vehicle physics, AI and game UI, for Steam, mobile and WebGL.</p>
+    <div class="t"><p>Senior Unity developer in Tunis, open to remote work anywhere. In 6+ years I have worked on multiplayer netcode, vehicle physics, AI and game UI, for Steam, mobile and WebGL.</p>
       <p class="meta">Arabic (native), English (fluent), French (intermediate)</p></div>
-    <img src="img/hassan.jpg" alt="Hassan Smati holding a tablet that shows a game">
+    <figure class="pola"><img src="img/hassan.jpg" width="720" height="695" alt="Hassan Smati holding a tablet that shows a game"><figcaption>Hassan, from Tunis</figcaption></figure>
   </div></section>
   <section class="wrap games" id="gamesList"></section>
   <section class="ai"><div class="wrap"><div><h2>How I work with AI</h2><p id="aiNote"></p></div><dl class="sk2" id="aiList"></dl></div></section>

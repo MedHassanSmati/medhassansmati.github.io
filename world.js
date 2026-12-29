@@ -513,7 +513,7 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from
   const cp = V(0, 0, 0), cl = V(0, 0, 0), wp = V(0, 0, 0), wl = V(0, 0, 0), off = [0, 0]; let snap = true, look = 0, turnK = 0;
   function camera(dt, t) {
     const w = innerWidth, h = innerHeight, small = w <= 720; let ox = 0, oy = 0;
-    if (mode === 'intro') { const a = calm ? 0 : sin(t * .22) * .22; const D = min(47, max(28, 31 * h / (w - (small ? 0 : min(.44 * w, 560))) / (2 * Math.tan((w < h ? 31 : 25) * PI / 180)))); wp.set(3 + sin(a) * 16, 4.8, 12 + D); wl.set(0, small ? 3.4 : 4.4, 12); if (small) oy = -.24 * h; else ox = min(.44 * w, 560) / 2; }
+    if (mode === 'intro') { const a = calm ? 0 : sin(t * .22) * .22; const D = min(56, max(27, 31 * h / w / (2 * Math.tan((w < h ? 31 : 25) * PI / 180)))); wp.set(3 + sin(a) * 16, 4.8, 12 + D); wl.set(0, small ? 3.4 : 5.6, 12); if (small) oy = -.1 * h; }
     else { const n = UI.shown, s = STOPS[n], still = s && abs(S.v) < 5; if (el('tune').classList.contains('on')) { if (small) oy = -.22 * h; else ox = -min(356, .38 * w + 16) / 2; } look += ((still ? 1 : 0) - look) * min(1, dt * 2.6);
       const D = small ? 11.5 : 9.6; wp.set(S.x - sin(S.h) * D, S.y * .6 + 4.1, S.z - cos(S.h) * D); wl.set(S.x + sin(S.h) * 5, S.y * .6 + 2.5, S.z + cos(S.h) * 5);
       if (s) { camera.s = s; } if (camera.s && look > .01) { const c = camera.s, k = look * look * (3 - 2 * look), f = c.back + (small ? 1 : 0); wp.lerp(v3.set(c.x + c.n[0] * f, small ? 8.6 : 10, c.z + c.n[1] * f), k); wl.lerp(v3.set(c.x + c.n[0] * (small ? 4 : 8), small ? 5 : 3.1, c.z + c.n[1] * (small ? 4 : 8)), k); if (small) oy = -.2 * h * k; else ox = -min(406, .38 * w + 16) / 2 * k; } }
@@ -526,7 +526,7 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from
   // ---------- toy and real: a line wipes over the screen ----------
   let wipeTo = 0, toy = false; RU.uW.value = calm ? 0 : .56;
   const introW = () => mode === 'intro' && !calm;
-  function wipeStep(dt) { const w = RU.uW; if (introW() && !toy) { const small = innerWidth <= 720, L = small ? 0 : min(.44, 560 / innerWidth), c = L + (1 - L) * .5, q = time < 3 ? .5 : time < 5 ? .5 * (1 - (time - 3) / 2) ** 2 : 0; w.value = q > 0 ? L + (1 - L) * q : 0; if (q <= 0) w.value = 0; return; } const d = wipeTo - w.value; w.value = abs(d) < .004 ? wipeTo : w.value + Math.sign(d) * min(abs(d), dt * .75); }
+  function wipeStep(dt) { const w = RU.uW; if (introW() && !toy) { const small = innerWidth <= 720, L = 0, c = L + (1 - L) * .5, q = time < 3 ? .5 : time < 5 ? .5 * (1 - (time - 3) / 2) ** 2 : 0; w.value = q > 0 ? L + (1 - L) * q : 0; if (q <= 0) w.value = 0; return; } const d = wipeTo - w.value; w.value = abs(d) < .004 ? wipeTo : w.value + Math.sign(d) * min(abs(d), dt * .75); }
   UI.look = on => { toy = on === undefined ? !toy : on; if (toy && nightTo) UI.night(false); wipeTo = toy ? 1 : 0; const b = document.getElementById('lookB'); b.querySelector('span').textContent = toy ? 'Real look' : 'Toy look'; b.setAttribute('aria-label', toy ? 'Real look' : 'Toy look'); b.setAttribute('aria-pressed', toy); };
   document.getElementById('lookB').onclick = e => { UI.look(); e.currentTarget.blur(); };
 
@@ -538,7 +538,7 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from
   const btn = document.getElementById('start');
   function begin() { mode = 'drive'; music(); turnK = calm ? 9 : .6; if (calm) snap = true; document.body.classList.add('drive'); btn.blur(); UI.hint(phone ? 'Drag to drive, or open the map and the car goes there itself.' : 'Arrow keys or WASD to drive. Press M for the map and the car goes there itself.', 9000); }
   music(); btn.onclick = begin;
-  const on = () => { if (ready++) return; bar.style.width = '100%'; btn.disabled = el('tourB').disabled = false; btn.textContent = 'Start driving'; document.getElementById('bar').style.visibility = 'hidden'; };
+  const on = () => { if (ready++) return; bar.style.width = '100%'; btn.disabled = el('tourB').disabled = false; btn.querySelector('b').textContent = 'Start driving'; document.getElementById('bar').style.visibility = 'hidden'; };
   load.onLoad = () => leafy.then(on); load.onError = () => {}; setTimeout(on, 9000);
   window.__world = { RU, river, sun, S, frame, render: draw, vfx, look: look_, R, scene, cam, pace, q: () => qi, begin, STOPS, GATES, pads, traffic, grass, hgt, way, race: () => race, hits, info: () => R.info.render, key };
   requestAnimationFrame(loop);

@@ -19,7 +19,7 @@ function details(s) {
 }
 const article = s => `<article class="g">${s.video ? `<video src="${s.video}" poster="${s.img}" muted loop playsinline preload="none" aria-label="${s.name} gameplay"></video>` : `<img src="${s.img}" alt="${s.name} gameplay" loading="lazy">`}<div class="x"><h3>${s.name}</h3>${details(s)}</div></article>`;
 const PC = ['rogue', 'autonomica', 'gambit', 'bananaclip', 'trenches'], MOB = ['saniboy', 'liquid', 'balance', 'fuel'], byId = id => STOPS.find(s => s.id === id);
-$('#gamesList').innerHTML = `<h2 class="gh">Steam and PC games</h2>${PC.map(id => article(byId(id))).join('')}<h2 class="gh">Mobile games</h2>${MOB.map(id => article(byId(id))).join('')}`;
+$('#gamesList').innerHTML = `<h2 class="gh">PC and web games</h2>${PC.map(id => article(byId(id))).join('')}<h2 class="gh m">Mobile games</h2>${MOB.map(id => article(byId(id))).join('')}`;
 $('#aiNote').textContent = AINOTE; $('#aiList').innerHTML = AI.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
 $('#skillList').innerHTML = SKILLS.map(([k, v]) => `<p><b>${k}</b>${v}</p>`).join('');
 document.querySelectorAll('[data-cv]').forEach(a => { a.href = CV; });
@@ -75,7 +75,7 @@ UI.list = on => {
 UI.noWorld = () => { $('#start').hidden = $('#tourB').hidden = true; $('#bar').hidden = true; $('#back').hidden = true; $('#how').textContent = 'The 3D island needs WebGL, which is off in this browser. All the games are in the list.'; UI.list(true); };
 
 const touch = matchMedia('(pointer:coarse)').matches;
-if (touch) $('#how').textContent = 'Drag anywhere to drive, or let the car take you.';
+if (touch) $('#start i').textContent = 'Drag anywhere to drive';
 $('#tourB').onclick = () => UI.tour && UI.tour();
 $('#tourX').onclick = () => UI.tourEnd && UI.tourEnd();
 $('#prev').onclick = () => UI.pick(UI.stop - 1);
