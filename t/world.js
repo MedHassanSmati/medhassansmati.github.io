@@ -1,13 +1,13 @@
 // The island: scene, props, car physics, autopilot and camera. Three.js r170.
 import * as THREE from './three.module.min.js';
-import { Look } from './look.js?v=6';
+import { Look } from './look.js?v=1798588463';
 import { makeVfx } from './vfx.js';
 import { createAudio } from './audio.js?v=4';
 import pack from './pack.js';
 import CAR from './car.js';
 import MODELS, { PALETTE } from './models.js';
 import PLANTS, { PLANTPAL } from './plants.js';
-import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD } from './real.js?v=6';
+import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD } from './real.js?v=1798588463';
 (() => {
   performance.mark('begin');
   const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z), PI = Math.PI;

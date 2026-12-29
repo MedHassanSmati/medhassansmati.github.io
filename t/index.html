@@ -244,9 +244,9 @@ body.tour #nav,body.tour #tools,body.race #nav,body.race #tools{display:none}
 <script src="ui.js?v=5"></script>
 <script type="module">
 // download every part at the same time and count it for the loading bar, then start the island (sizes in KB)
-const PARTS = {'world.js?v=6': 94, 'models.js': 5000, 'plants.js': 964, 'car.js': 417, 'three.module.min.js': 692, 'sheet.js': 374, 'pack.js': 132, 'core.js': 47, 'look.js?v=6': 32, 'vfx.js': 22, 'real.js?v=6': 21, 'audio.js?v=4': 19}, all = Object.values(PARTS).reduce((a, b) => a + b); let got = 0;
+const PARTS = {'world.js?v=1798588463': 94, 'models.js': 5000, 'plants.js': 964, 'car.js': 417, 'three.module.min.js': 692, 'sheet.js': 374, 'pack.js': 132, 'core.js': 47, 'look.js?v=1798588463': 32, 'vfx.js': 22, 'real.js?v=1798588463': 21, 'audio.js?v=4': 19}, all = Object.values(PARTS).reduce((a, b) => a + b); let got = 0;
 await Promise.all(Object.entries(PARTS).map(async ([f, kb]) => { let n = 0; try { const r = (await fetch('./' + f)).body.getReader(); for (;;) { const { done, value } = await r.read(); if (done) break; const k = Math.min(kb - n, value.length / 1000); n += k; got += k; UI.load(.8 * got / all); } } catch (e) {} }));
 UI.load(.8, 'Building the island'); await new Promise(r => setTimeout(r, 60));
-import("./world.js?v=6").catch(e => { console.error(e); UI.noWorld(); });</script>
+import("./world.js?v=1798588463").catch(e => { console.error(e); UI.noWorld(); });</script>
 </body>
 </html>
