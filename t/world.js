@@ -9,6 +9,7 @@ import MODELS, { PALETTE } from './models.js';
 import PLANTS, { PLANTPAL } from './plants.js';
 import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD } from './real.js?v=6';
 (() => {
+  performance.mark('begin');
   const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z), PI = Math.PI;
   const { sin, cos, abs, min, max, hypot, atan2, exp, random } = Math;
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -24,7 +25,7 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD }
   const kept = (() => { try { return JSON.parse(localStorage.getItem('smati-q')) || {}; } catch (e) { return {}; } })(), keep_ = q => { try { localStorage.setItem('smati-q', JSON.stringify({ q, v: 6 })); } catch (e) {} };
   function probe() { const gl = R.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info'), name = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : ''; if (/swiftshader|llvmpipe|software|basic render/i.test(name)) return 5;
     const s = new T.Scene(), c = new T.Camera(), t = new T.WebGLRenderTarget(512, 512), px = new Uint8Array(4), m = new T.ShaderMaterial({ depthTest: false, uniforms: { a: { value: 0 } }, vertexShader: 'void main(){gl_Position=vec4(position.xy*2.,0.,1.);}', fragmentShader: 'uniform float a;void main(){vec2 p=gl_FragCoord.xy*.01+a;float s=0.;for(int i=0;i<160;i++){p=fract(p*1.37+p.yx*.61+.13);s+=p.x*p.y;}gl_FragColor=vec4(fract(s));}' }), q = new T.Mesh(new T.PlaneGeometry(1, 1), m); q.frustumCulled = false; s.add(q); R.setRenderTarget(t);
-    let best = 1e9; for (let i = 0; i < 7; i++) { m.uniforms.a.value = i; const n = performance.now(); for (let k = 0; k < 2; k++) R.render(s, c); R.readRenderTargetPixels(t, 0, 0, 1, 1, px); if (i) best = Math.min(best, performance.now() - n); if (best > 120) break; }
+    let best = 1e9; for (let i = 0; i < 7; i++) { m.uniforms.a.value = i; const n = performance.now(); for (let k = 0; k < 2; k++) R.render(s, c); R.readRenderTargetPixels(t, 0, 0, 1, 1, px); const ms = performance.now() - n; if (i || ms > 150) best = Math.min(best, ms); if (ms > 150 && i) break; }
     R.setRenderTarget(null); t.dispose(); m.dispose(); q.geometry.dispose(); probe.ms = best; return best < 3.2 ? 0 : best < 7 ? 1 : best < 16 ? 2 : best < 40 ? 3 : 4; }
   const asked = new URLSearchParams(location.search).get('q'); let qi = asked ? +asked : kept.v === 6 ? kept.q : probe(); if (!asked && phone) qi = max(qi, 2); qi = min(5, max(0, qi | 0)); OPT.lite = !!STEPS[qi].lite; RU.uLt.value = OPT.lite ? 1 : 0;
   const ratio = () => min(devicePixelRatio, phone ? 1.6 : 2, Math.sqrt(STEPS[qi].px / (innerWidth * innerHeight))); R.setPixelRatio(ratio());
@@ -165,6 +166,7 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD }
   const ground = (x, z) => { const dx = x - ramp.x, dz = z - ramp.z, l = dx * sin(ramp.h) + dz * cos(ramp.h), w = dx * cos(ramp.h) - dz * sin(ramp.h); return l > 0 && l < ramp.L && abs(w) < ramp.w / 2 ? l / ramp.L * ramp.H : hgt(x, z); };
 
   // ---------- stops ----------
+  performance.mark('land');
   const load = new T.LoadingManager(), tex = new T.TextureLoader(load), spin = [];
   let ready = 0;
   UI.load(.82, 'Building the island'); load.onProgress = (u, n, t) => UI.load(.82 + .14 * n / t);
@@ -375,6 +377,7 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD }
 
   // ---------- picture finish, effects, sound (from the MajdiLab kit) ----------
   const LOOKNOW = { sp: 0, amb: 0, ex: .92, con: .34, sat: 1.16, sh: '#4a2458', shK: .2, hi: '#ffe2b4', hiK: .1, bl: .36, th: 1.15, blur: .12, vig: .2, rays: .3, rayC: '#ffc890' };
+  performance.mark('objects');
   const look_ = new Look(R, scene, cam, { look: LOOKNOW, quality: STEPS[qi].look, gradeOnly: true }); look_.focus = car.position; look_.warm();
   look_.U.uW = RU.uW;
   const sunP = V(0, 0, 0);
@@ -558,11 +561,12 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD }
   music(); btn.onclick = begin;
   // the loading screen goes away only after the island has really been drawn, so nobody sees an empty page
   let shown = false;
-  const on = () => { if (ready++) return; UI.load(.97, 'Almost ready'); let n = 0;
+  const on = () => { if (ready++) return; performance.mark('built'); UI.load(.97, 'Almost ready'); let n = 0;
     for (const s of STOPS) s.G.traverse(m => { if (m.isMesh && m !== s.film) { m.geometry.computeBoundingSphere(); m.updateWorldMatrix(true, false); const e = m.matrixWorld.elements, r = m.geometry.boundingSphere.radius * hypot(e[0], e[1], e[2]); if (r < 4) BITS.push({ m, r }); } });
-    const warm = () => { if (n++ < 4) { frame(.016); draw(); setTimeout(() => requestAnimationFrame(warm), 30); return; } time = 0; shown = true; btn.disabled = el('tourB').disabled = false; UI.load(1); };
+    const warm = () => { if (n++ < 4) { frame(.016); draw(); setTimeout(() => requestAnimationFrame(warm), 30); return; } time = 0; shown = true; performance.mark('shown'); btn.disabled = el('tourB').disabled = false; UI.load(1); };
     // all shaders are built at the same time in the background, so the page keeps moving
-    R.setRenderTarget(look_.M); Promise.race([R.compileAsync(scene, cam).catch(() => {}), new Promise(r => setTimeout(r, 20000))]).then(() => { R.setRenderTarget(null); warm(); }); };
+    R.setRenderTarget(look_.M); Promise.race([R.compileAsync(scene, cam).catch(() => {}), new Promise(r => setTimeout(r, 20000))]).then(() => { performance.mark('shaders'); R.setRenderTarget(null); warm(); }); };
+  performance.mark('code');
   load.onLoad = () => leafy.then(on); load.onError = () => {}; setTimeout(on, 25000);
   window.__world = { RU, river, sun, S, frame, render: draw, vfx, look: look_, R, scene, cam, pace, q: () => qi, setQ, probe, LOD, begin, STOPS, GATES, pads, traffic, grass, hgt, way, race: () => race, hits, info: () => R.info.render, key };
   requestAnimationFrame(loop);
