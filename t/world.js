@@ -1,13 +1,13 @@
 // The island: scene, props, car physics, autopilot and camera. Three.js r170.
 import * as THREE from './three.module.min.js';
-import { Look } from './look.js?v=1798590329';
-import { makeVfx } from './vfx.js?v=1798590329';
+import { Look } from './look.js?v=1798590456';
+import { makeVfx } from './vfx.js?v=1798590456';
 import { createAudio } from './audio.js?v=4';
 import pack from './pack.js';
-import CAR from './car.js?v=1798590329';
+import CAR from './car.js?v=1798590456';
 import MODELS, { PALETTE } from './models.js';
 import PLANTS, { PLANTPAL } from './plants.js';
-import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD } from './real.js?v=1798590329';
+import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD } from './real.js?v=1798590456';
 (() => {
   performance.mark('begin');
   const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z), PI = Math.PI;
@@ -612,7 +612,7 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD }
   // waits for the shaders without blocking the page, and moves the loading bar
   async function built(limit, tell) { const t = performance.now(); for (;;) { const l = R.info.programs, k = l.filter(p => p.isReady()).length; tell?.(k / l.length, performance.now() - t); if (k === l.length) return true; if (performance.now() - t > limit) return false; await nap(60); } }
   const par = !!R.getContext().getExtension('KHR_parallel_shader_compile');   // the browser can build shaders beside the page
-  async function upgrade() { if (STEPS[qi].lite) return;     swap(false); R.setRenderTarget(look_.M); R.compile(scene, cam); R.setRenderTarget(null); swap(true); if (!await built(120000)) return; await look_.prepare(STEPS[qi].look); if (STEPS[qi].lite) return;
+  async function upgrade() { if (STEPS[qi].lite) return;     performance.mark('u0'); swap(false); R.setRenderTarget(look_.M); R.compile(scene, cam); R.setRenderTarget(null); swap(true); performance.mark('u1'); if (!await built(120000)) return; performance.mark('u2'); await look_.prepare(STEPS[qi].look); if (STEPS[qi].lite) return;
     performance.mark('rich'); full = true; swap(false); setQ(qi); }
   const on = () => { if (ready++) return; performance.mark('built'); UI.load(.90, 'Almost ready'); let n = 0;
     for (const s of STOPS) s.G.traverse(m => { if (m.isMesh && m !== s.film) { m.geometry.computeBoundingSphere(); m.updateWorldMatrix(true, false); const e = m.matrixWorld.elements, r = m.geometry.boundingSphere.radius * hypot(e[0], e[1], e[2]); if (r < 4) BITS.push({ m, r }); } });
