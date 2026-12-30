@@ -63,12 +63,12 @@ export function real(m, { local = false, lite = false, kind = null, baked = fals
       gR=isReal();gFlat=diffuseColor.rgb;gH=0.;gRough=.62;gSss=0.;gGlow=0.;gMet=0.;gMir=0.;
       vec3 fn_=normalize(cross(dFdx(vWp),dFdy(vWp)));
       if(gR>.5&&uLt>.5){float k=floor(vKd+.5);vec3 a=diffuseColor.rgb;gRough=.85;
-        if(k==1.)a=vec3(.125,.108,.10);else if(k==3.||k==18.){a=mix(vec3(.12,.18,.035),vec3(.24,.26,.07),n3(vNp*vec3(.12,0.,.12)));gSss=.1;${blades ? 'a*=mix(.66,1.45,vGr);gSss=.42*vGr;' : ''}}
-        else if(k==6.){a*=.78;gSss=.3;}else if(k==7.)gGlow=1.;else if(k==10.){a*=.85;gRough=.45;gMet=.5;}else if(k==11.){a=vec3(.018,.026,.036);gRough=.1;gMir=1.;}else if(k==9.)a=vec3(.05);else if(k==0.){a*=.88;gRough=.5;}else a*=.85;diffuseColor.rgb=a;}
+        if(k==1.)a=vec3(.125,.108,.10);else if(k==3.||k==18.){a=mix(vec3(.12,.18,.035),vec3(.24,.26,.07),n3(vNp*vec3(.12,0.,.12)));gSss=.1;${blades ? 'a*=mix(.95,1.7,vGr);gSss=.42*vGr;' : 'a*=.8;'}}
+        else if(k==6.){a*=.78;gSss=.3;}else if(k==7.)gGlow=1.;else if(k==10.){a*=.85;gRough=.45;gMet=.5;}else if(k==11.){a=vec3(.018,.026,.036);gRough=.1;gMir=1.;}else if(k==9.)a=vec3(.05);else if(k==0.||k==19.){a*=.88;gRough=.4;}else a*=.85;diffuseColor.rgb=a;}
       ${OPT.lite ? '/*' : ''}else if(gR>.5){float k=floor(vKd+.5);vec3 q=vNp,a=diffuseColor.rgb;float dist=length(vViewPosition),near=smoothstep(90.,12.,dist);
         a=mix(a,vec3(dot(a,vec3(.3,.6,.1))),.12);
         if(k==1.){float big=fbm(q*.16),fine=n3(q*11.),m=n3(q*vec3(1.6,1.,.5));a=vec3(.115,.098,.092)*(.72+.45*big+.38*(fine-.5)*near+.2*m);
-          float cr=smoothstep(.010,.0,abs(fbm(q*.5+4.)-.5))*near*smoothstep(.42,.56,n3(q*.19+30.));a*=1.-.55*cr;float wet=smoothstep(.54,.66,big);gRough=mix(.93,.30,wet*.85)-.06*fine;a*=1.-.3*wet;a=mix(a,vec3(.42,.27,.17),smoothstep(.58,.75,fbm(q*.42+20.))*.55);gH=(fine*.012-cr*.018)*near;}
+          float cr=smoothstep(.010,.0,abs(fbm(q*.5+4.)-.5))*near*smoothstep(.42,.56,n3(q*.19+30.));a*=1.-.35*cr;float wet=smoothstep(.54,.66,big);gRough=mix(.93,.30,wet*.85)-.06*fine;a*=1.-.3*wet;a=mix(a,vec3(.42,.27,.17),smoothstep(.58,.75,fbm(q*.42+20.))*.55);gH=(fine*.012-cr*.007)*near;}
         else if(k==2.){float d=fbm(q*.33),rp=sin(q.z*3.4+q.x*.9+d*9.)*.5+.5,g=n3(q*16.);a*=mix(vec3(.62,.52,.46),vec3(1.02,.92,.82),d)*(.86+.2*rp*near+.22*(g-.5)*near);gRough=.95;gH=(rp*.035+g*.02)*near;}
         else if(k==3.){float p=fbm(q*.07),m=fbm(q*.5+8.),g=n3(vec3(q.x*9.,0.,q.z*9.)),g2=n3(vec3(q.x*31.,2.,q.z*23.));a=mix(vec3(.095,.165,.03),vec3(.27,.27,.08),smoothstep(.44,.80,p*.6+m*.4));a*=.55+.55*m+(g-.5)*.55*near+(g2-.5)*.5*near;a=mix(a,vec3(.30,.20,.11),smoothstep(.66,.74,m)*.45);gRough=.97;gSss=.10;gH=(g*.09+g2*.035)*near;}
         else if(k==4.){float st=fbm(vec3(q.x*1.3,q.y*.35,q.z*1.3)),g=n3(q*7.);a*=.70+.30*smoothstep(.25,.62,st)+(g-.5)*.10*near;a=mix(a,vec3(.42,.27,.18),smoothstep(1.7,0.,vWp.y+st*.9)*.55);gRough=.88;gH=(g*.018+st*.05)*near;}
@@ -85,6 +85,7 @@ export function real(m, { local = false, lite = false, kind = null, baked = fals
         else if(k==15.){float b=fbm(q*1.2),ve=smoothstep(.045,.0,abs(fbm(q*1.5+b)-.5));a*=.82+.3*b;a=mix(a,a*.55+vec3(.10),ve*.5);gRough=.16+.10*b;gMir=.35;}
         else if(k==16.){float b=fbm(q*4.),g=n3(q*13.);a*=.50+.85*b;a=mix(a,a*vec3(.55,.30,.35),smoothstep(.55,.72,n3(q*6.)));gRough=.34+.3*g;gSss=.30;gH=(b*.05+g*.012)*near;}
         else if(k==17.){float g=n3(q*vec3(40.,40.,40.)),b=fbm(q*1.3);a*=.62+.5*b+.3*(g-.5);gRough=.85;gH=g*.004*near;}
+        else if(k==19.){float b=fbm(q*1.3);a*=.86+.16*b;gRough=.40+.08*b;gMir=.22;}   // car paint: clean, with a little sky in it
         else if(k==8.){float b=fbm(q*.9),g=n3(q*6.);a*=.42+.75*b+.2*(g-.5);gRough=.9;gH=(b*.12+g*.03)*near;}
         else{float b=fbm(q*1.7),g=n3(q*22.),sc=smoothstep(.70,.78,n3(q*vec3(3.,26.,3.)));a*=.80+.26*b;a=mix(a,a*.6+vec3(.10,.07,.05),smoothstep(.52,.70,b)*.42);a=mix(a,vec3(.5),sc*.10*near);gRough=mix(.34,.78,smoothstep(.36,.64,b))+.1*(g-.5);gH=g*.004*near;}
         diffuseColor.rgb=a;}${OPT.lite ? '*/' : ''}`)
@@ -104,7 +105,7 @@ export function real(m, { local = false, lite = false, kind = null, baked = fals
         if(gMir>0.){vec3 wn=normalize((vec4(normal,0.)*viewMatrix).xyz),rd=reflect(vd,wn);float fr=.10+.90*pow(1.-max(dot(-vd,wn),0.),4.);vec3 sk=rd.y>0.?skyReal(rd,1.):mix(hazeCol(rd),vec3(.05,.035,.03),smoothstep(0.,-.25,rd.y));outgoingLight+=min(sk,vec3(2.5))*fr*gMir;}
         outgoingLight+=gFlat*gGlow*mix(1.,.35+1.1*n3(floor(vWp*.55)*3.7),step(6.5,vKd)*step(vKd,7.5))*2.6;
         float dist=length(vWp-cameraPosition),dens=1.-exp(-max(dist-14.,0.)*.0021*exp(-max(vWp.y,0.)*.03)-dist*dist*.0000038);
-        outgoingLight=mix(outgoingLight,hazeCol(vd),clamp(dens,0.,.86));if(!(outgoingLight.x>=0.&&outgoingLight.x<60.&&outgoingLight.y>=0.&&outgoingLight.y<60.&&outgoingLight.z>=0.&&outgoingLight.z<60.))outgoingLight=gFlat*vec3(.75,.55,.50);
+        outgoingLight=mix(outgoingLight,hazeCol(vd),clamp(dens,0.,.86));outgoingLight=min(outgoingLight,vec3(14.));if(!(outgoingLight.x>=0.&&outgoingLight.x<60.&&outgoingLight.y>=0.&&outgoingLight.y<60.&&outgoingLight.z>=0.&&outgoingLight.z<60.))outgoingLight=gFlat*vec3(.75,.55,.50);
       }else{outgoingLight=gFlat*(.80+.20*smoothstep(-.4,.7,dot(normal,normalize((viewMatrix*vec4(.35,.85,-.3,0.)).xyz))));}
       #include <opaque_fragment>`)
       .replace('#include <fog_fragment>', '');

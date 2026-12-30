@@ -41,6 +41,7 @@ const WORDS = {
   'Suspension': ['Suspension', 'التعليق'], 'Soft': ['Souple', 'ليّن'], 'Stiff': ['Dure', 'صلب'],
   'Steering': ['Direction', 'التوجيه'], 'Slow': ['Lente', 'بطيء'], 'Sharp': ['Vive', 'سريع'],
   'Standard': ['Normal', 'عادي'], 'Drift': ['Drift', 'Drift'], 'Race': ['Course', 'سرعة'],
+  'Colour': ['Couleur', 'اللون'], 'Grey': ['Gris', 'رمادي'], 'Red': ['Rouge', 'أحمر'],
   'Speed': ['Vitesse', 'السرعة'],
   'Turn music off': ['Couper la musique', 'إيقاف الموسيقى'], 'Turn music on': ['Mettre la musique', 'تشغيل الموسيقى'],
   'Turn sound off': ['Couper le son', 'كتم الصوت'], 'Turn sound on': ['Mettre le son', 'تشغيل الصوت'],

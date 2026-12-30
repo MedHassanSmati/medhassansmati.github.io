@@ -46,6 +46,7 @@ $('#setups').innerHTML = Object.keys(SETUPS).map(n => `<button data-setup="${n}"
 const same = () => { const now = TUNE.map(([k]) => Math.round(UI.setup[k] * 100)).join(); document.querySelectorAll('[data-setup]').forEach(b => b.setAttribute('aria-pressed', SETUPS[b.dataset.setup].join() === now)); };
 UI.set = (k, v) => { UI.setup[k] = v / 100; $('#t-' + k).value = v; $('#t-' + k).style.setProperty('--v', v + '%'); $('#o-' + k).textContent = v; };
 TUNE.forEach(([k]) => { const r = $('#t-' + k); r.addEventListener('input', () => { UI.set(k, +r.value); same(); UI.kick && UI.kick(k); }); r.addEventListener('pointerup', () => r.blur()); UI.set(k, 50); });
+$('#paints').onclick = e => { const b = e.target.closest('[data-paint]'); if (b) { UI.paint(b.dataset.paint); b.blur(); } };
 $('#setups').onclick = e => { const b = e.target.closest('[data-setup]'); if (!b) return; SETUPS[b.dataset.setup].forEach((v, i) => UI.set(TUNE[i][0], v)); same(); b.blur(); UI.kick && UI.kick('susp'); };
 UI.tune = on => { document.body.classList.toggle('pinned', on && UI.pinned); $('#tune').classList.toggle('on', on); $('#tuneB').setAttribute('aria-expanded', on); };
 $('#tuneB').onclick = () => { const on = !$('#tune').classList.contains('on'); UI.pinned = on; if (on) $('#card').classList.remove('on'); UI.tune(on); $('#tuneB').blur(); };
