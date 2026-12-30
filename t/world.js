@@ -1,13 +1,13 @@
 // The island: scene, props, car physics, autopilot and camera. Three.js r170.
 import * as THREE from './three.module.min.js';
-import { Look } from './look.js?v=1798590456';
-import { makeVfx } from './vfx.js?v=1798590456';
+import { Look } from './look.js?v=1798590872';
+import { makeVfx } from './vfx.js?v=1798590872';
 import { createAudio } from './audio.js?v=4';
 import pack from './pack.js';
-import CAR from './car.js?v=1798590456';
+import CAR from './car.js?v=1798590872';
 import MODELS, { PALETTE } from './models.js';
 import PLANTS, { PLANTPAL } from './plants.js';
-import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD } from './real.js?v=1798590456';
+import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from './real.js?v=1798590872';
 (() => {
   performance.mark('begin');
   const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z), PI = Math.PI;
@@ -22,12 +22,12 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD }
   const STEPS = [
     { look: 'high', px: 1.8e6, grass: .85, see: 85, trees: 24, sh: 2 }, { look: 'mid', px: 1.4e6, grass: .6, see: 72, trees: 18, sh: 2 }, { look: 'soft', px: 1.15e6, grass: .4, see: 60, trees: 12, sh: 2 },
     { look: 'half', px: .85e6, grass: .25, see: 48, trees: 6, sh: 2 }, { look: 'half', px: .6e6, grass: .12, see: 38, trees: 0, sh: 3, lite: 1 }, { look: 'tiny', px: .4e6, grass: 0, see: 30, trees: 0, sh: 0, lite: 1 }];
-  const kept = (() => { try { return JSON.parse(localStorage.getItem('smati-q')) || {}; } catch (e) { return {}; } })(), keep_ = q => { try { localStorage.setItem('smati-q', JSON.stringify({ q, v: 6 })); } catch (e) {} };
+  const kept = (() => { try { return JSON.parse(localStorage.getItem('smati-q')) || {}; } catch (e) { return {}; } })(), keep_ = q => { try { localStorage.setItem('smati-q', JSON.stringify({ q, v: 6, t: Date.now() })); } catch (e) {} };
   function probe() { const gl = R.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info'), name = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : ''; if (/swiftshader|llvmpipe|software|basic render/i.test(name)) return 5;
     const s = new T.Scene(), c = new T.Camera(), t = new T.WebGLRenderTarget(512, 512), px = new Uint8Array(4), m = new T.ShaderMaterial({ depthTest: false, uniforms: { a: { value: 0 } }, vertexShader: 'void main(){gl_Position=vec4(position.xy*2.,0.,1.);}', fragmentShader: 'uniform float a;void main(){vec2 p=gl_FragCoord.xy*.01+a;float s=0.;for(int i=0;i<40;i++){p=fract(p*1.37+p.yx*.61+.13);s+=p.x*p.y;}gl_FragColor=vec4(fract(s));}' }), q = new T.Mesh(new T.PlaneGeometry(1, 1), m); q.frustumCulled = false; s.add(q); R.setRenderTarget(t);
     let best = 1e9; for (let i = 0; i < 7; i++) { m.uniforms.a.value = i; const n = performance.now(); for (let k = 0; k < 8; k++) R.render(s, c); R.readRenderTargetPixels(t, 0, 0, 1, 1, px); const ms = performance.now() - n; if (i || ms > 150) best = Math.min(best, ms); if (ms > 150 && i) break; }
     R.setRenderTarget(null); t.dispose(); m.dispose(); q.geometry.dispose(); probe.ms = best; return best < 3.2 ? 0 : best < 7 ? 1 : best < 16 ? 2 : best < 40 ? 3 : 4; }
-  const asked = new URLSearchParams(location.search).get('q'); let qi = asked ? +asked : kept.v === 6 ? max(kept.q - 1, probe()) : probe(); if (!asked && phone) qi = max(qi, 2); qi = min(5, max(0, qi | 0)); OPT.lite = true; RU.uLt.value = 1; let full = false;   // the island opens with short shaders, upgrade() builds the rich ones in the background
+  const asked = new URLSearchParams(location.search).get('q'); let qi = asked ? +asked : kept.v === 6 && Date.now() - kept.t < 6e8 ? kept.q : probe(); if (!asked && phone) qi = max(qi, 2); qi = min(5, max(0, qi | 0)); let full = false;   // the island opens with the small materials, upgrade() builds the rich ones in the background
   const ratio = () => min(devicePixelRatio, phone ? 1.6 : 2, Math.sqrt(STEPS[qi].px / (innerWidth * innerHeight))); R.setPixelRatio(ratio());
   // the browser can take the graphics chip away (sleep, too little memory): start again with a lighter picture, once
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); try { if (sessionStorage.getItem('smati-lost')) return UI.noWorld(); sessionStorage.setItem('smati-lost', 1); } catch (e) { return UI.noWorld(); } keep_(min(5, qi + 2)); location.reload(); });
@@ -47,7 +47,11 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD }
   const SUN = SD.clone().multiplyScalar(130);
   const sky = new T.Mesh(new T.SphereGeometry(700, 32, 20), skyMat()); scene.add(sky);
 
-  { const es = new T.Scene(), w = RU.uW.value; RU.uW.value = 0; es.add(new T.Mesh(new T.SphereGeometry(50, 32, 20), skyMat())); const gr = new T.Mesh(new T.CircleGeometry(49, 24), new T.MeshBasicMaterial({ color: 0x6b4632 })); gr.rotation.x = -PI / 2; gr.position.y = -3; es.add(gr); const pm = new T.PMREMGenerator(R); scene.environment = pm.fromScene(es, .02).texture; scene.environmentIntensity = .36; pm.dispose(); RU.uW.value = w; }
+  scene.environmentIntensity = .36;
+  // reflections of the sky, for the rich materials only. Its shaders are built beside the page first
+  async function reflections() { const es = new T.Scene(), pm = new T.PMREMGenerator(R), m = skyMat(); es.add(new T.Mesh(new T.SphereGeometry(50, 32, 20), m)); const gr = new T.Mesh(new T.CircleGeometry(49, 24), new T.MeshBasicMaterial({ color: 0x6b4632 })); gr.rotation.x = -PI / 2; gr.position.y = -3; es.add(gr);
+    try { pm._setSize(256); const rt = pm._allocateTargets(), b = new T.Mesh(new T.PlaneGeometry(1, 1), pm._blurMaterial), bs = new T.Scene(); bs.add(b); rt.dispose(); R.setRenderTarget(look_.M); const a = [R.compileAsync(bs, cam), R.compileAsync(es, cam)]; R.setRenderTarget(null); await Promise.all(a); } catch (e) { R.setRenderTarget(null); }
+    const w = RU.uW.value; RU.uW.value = 0; scene.environment = pm.fromScene(es, .02).texture; pm.dispose(); RU.uW.value = w; }
 
   // ---------- static builder: everything that never moves becomes one mesh ----------
   const P = [], N = [], C = [], col = new T.Color(), M0 = new T.Matrix4(), v3 = V(0, 0, 0), n3 = new T.Matrix3();
@@ -428,11 +432,12 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD }
   let nf = 0; R.shadowMap.autoUpdate = false;
   const draw = () => { const sh = STEPS[qi].sh; R.shadowMap.needsUpdate = sh > 0 && nf++ % sh === 0; lod(cam.position.x, cam.position.z); R.getDrawingBufferSize(RU.uRes.value); const real_ = RU.uW.value < 1; clouds.visible = RU.uW.value > 0; sunP.copy(SD).multiplyScalar(400).add(cam.position).project(cam); const ahead = sunP.z < 1 && abs(sunP.x) < 1.6 && real_; look_.cur.rx = sunP.x * .5 + .5; look_.cur.ry = sunP.y * .5 + .5; look_.cur.rays = ahead ? .30 * (1 - night) : 0; look_.focus = car.position;
     { const f = grass.U.uGs.value * .36, a = atan2(cl.x - cp.x, cl.z - cp.z); grass.U.uGc.value.set(cam.position.x + sin(a) * f, cam.position.z + cos(a) * f); grass.U.uCarG.value.set(S.x, S.z, S.y); grass.visible = STEPS[qi].grass > 0; grass.geometry.instanceCount = Math.ceil(grass.all * STEPS[qi].grass); grass.U.uGs.value = 50 + 42 * STEPS[qi].grass; }
-    river.U.uCar.value.set(S.x, S.z, abs(S.z - FORD[0]) < 9 ? min(1, abs(S.v) / 8) : 0, 0); river.mirror(cam, real_ && qi < 1 && abs(cam.position.z - FORD[0]) < 40, [dust]); look_.draw(); };
+    river.U.uCar.value.set(S.x, S.z, abs(S.z - FORD[0]) < 9 ? min(1, abs(S.v) / 8) : 0, 0); river.mirror(cam, real_ && full && qi < 1 && abs(cam.position.z - FORD[0]) < 40, [dust]); look_.draw(); };
   // Measures the time between frames. Slow: lighter picture, two or three steps at once when it is very slow. The change is made before a frame is drawn, never after it, or the page behind shows for a moment.
   let qn = 0, qt = 0, qb = 0, next = -1;
   function pace(ms) { if (ms > 1500) return; qt += ms; qn++; const a = qt / qn; if (qn < (a > 60 ? 6 : a > 34 ? 16 : 50)) return; qn = qt = 0; if (a > 21 && qi < 5) { if (a < 34 && ++qb < 2) return; qb = 0; next = min(5, qi + (a > 90 ? 3 : a > 45 ? 2 : 1)); } else { qb = 0; if (!asked) keep_(qi); } }
-  function setQ(q) { qi = q; next = -1; const Q = STEPS[q]; RU.uLt.value = Q.lite || !full ? 1 : 0; R.setPixelRatio(ratio()); size = ''; look_.quality(full || q === 5 ? Q.look : 'half'); resize(); lodX = 1e9; if (q > 1 && sun.shadow.mapSize.x > 1024) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } if (!asked) keep_(q); }
+  const dress = rich => scene.traverse(o => { const u = o.material?.userData, m = u && (rich ? u.rich : u.twin); if (m) o.material = m; });
+  function setQ(q) { qi = q; next = -1; const Q = STEPS[q]; dress(full && !Q.lite); R.setPixelRatio(ratio()); size = ''; look_.quality(full || q === 5 ? Q.look : 'half'); resize(); lodX = 1e9; if (q > 1 && sun.shadow.mapSize.x > 1024) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } if (!asked) keep_(q); }
   const vfx = makeVfx({ later: true, light: false, scene, camera: cam, renderer: R, floor: (x, z) => ground(x, z), cheap: phone, gain: 1.2, unit: 1.6 });
   const A = createAudio({ pack, store: 'smati-sound', light: phone }); A.near = 14; A.far = 90; A.listen(cam); window.__A = A; A.play('motor', { vol: 0 }); A.play('sea', { vol: 0 });   // decoded now, they start with the first touch
   // ---------- music: calm tune from recorded instruments, loaded after the island is ready ----------
@@ -608,18 +613,21 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD }
   function begin() { mode = 'drive'; music(); turnK = calm ? 9 : .6; if (calm) snap = true; document.body.classList.add('drive'); btn.blur(); UI.hint(tr_(phone ? 'Drag to drive, or open the map and the car goes there itself.' : 'Arrow keys or WASD to drive. Press M for the map and the car goes there itself.'), 9000); }
   music(); btn.onclick = begin;
   // the loading screen goes away only after the island has really been drawn, so nobody sees an empty page
-  let shown = false; const nap = ms => new Promise(r => setTimeout(r, ms)), swap = lite => { OPT.lite = lite; scene.traverse(o => { if (o.material?.userData?.real) o.material.needsUpdate = true; }); };
+  let shown = false, later = []; const nap = ms => new Promise(r => setTimeout(r, ms));
   // waits for the shaders without blocking the page, and moves the loading bar
   async function built(limit, tell) { const t = performance.now(); for (;;) { const l = R.info.programs, k = l.filter(p => p.isReady()).length; tell?.(k / l.length, performance.now() - t); if (k === l.length) return true; if (performance.now() - t > limit) return false; await nap(60); } }
   const par = !!R.getContext().getExtension('KHR_parallel_shader_compile');   // the browser can build shaders beside the page
-  async function upgrade() { if (STEPS[qi].lite) return;     performance.mark('u0'); swap(false); R.setRenderTarget(look_.M); R.compile(scene, cam); R.setRenderTarget(null); swap(true); performance.mark('u1'); if (!await built(120000)) return; performance.mark('u2'); await look_.prepare(STEPS[qi].look); if (STEPS[qi].lite) return;
-    performance.mark('rich'); full = true; swap(false); setQ(qi); }
+  // one shader after the other, so driving stays smooth meanwhile
+  async function upgrade() { const ok = () => !STEPS[qi].lite; performance.mark('u0'); for (const o of later) if (o) { R.setRenderTarget(look_.M); R.compile(o, cam, scene); R.setRenderTarget(null); await built(60000); } if (!ok()) return;
+    await reflections(); const seen = new Set(), todo = []; scene.traverse(o => { const m = o.material?.userData?.rich, k = m && m.uuid + !!o.isInstancedMesh + o.receiveShadow; if (m && !seen.has(k)) { seen.add(k); todo.push([o, m]); } });
+    for (const [o, m] of todo) { const q = o.material; o.material = m; R.setRenderTarget(look_.M); R.compile(o, cam, scene); R.setRenderTarget(null); o.material = q; if (!await built(120000) || !ok()) return; await nap(30); }
+    performance.mark('u2'); await look_.prepare(STEPS[qi].look); if (!ok()) return; performance.mark('rich'); full = true; setQ(qi); }
   const on = () => { if (ready++) return; performance.mark('built'); UI.load(.90, 'Almost ready'); let n = 0;
     for (const s of STOPS) s.G.traverse(m => { if (m.isMesh && m !== s.film) { m.geometry.computeBoundingSphere(); m.updateWorldMatrix(true, false); const e = m.matrixWorld.elements, r = m.geometry.boundingSphere.radius * hypot(e[0], e[1], e[2]); if (r < 4) BITS.push({ m, r }); } });
     const warm = done => { if (n++ < 4) { frame(.016); draw(); setTimeout(() => requestAnimationFrame(() => warm(done)), 30); return; } time = 0; shown = true; performance.mark('shown'); btn.disabled = el('tourB').disabled = false; UI.load(1); done?.(); };
     // all shaders are built at the same time in the background, so the page keeps moving
     // effects that nobody sees yet are left for later
-    const later = scene.children.filter(o => o === clouds || o.name === 'vfx' || o === gate); later.forEach(o => scene.remove(o)); R.setRenderTarget(look_.M); R.compile(scene, cam); R.setRenderTarget(null); later.forEach(o => scene.add(o)); const t0 = performance.now(); built(60000, (k, ms) => UI.load(.90 + .08 * k, ms > 5000 ? 'First visit takes longer' : 'Almost ready')).then(async () => { performance.mark('shaders'); if (par) await Promise.race([upgrade().catch(e => console.warn(e)), nap(1200)]); warm(() => { if (!par && performance.now() - t0 < 2500) upgrade(); }); }); };
+    later = scene.children.filter(o => o === clouds || o.name === 'vfx' || o === gate); later.forEach(o => scene.remove(o)); dress(false); R.setRenderTarget(look_.M); R.compile(scene, cam); R.setRenderTarget(null); later.forEach(o => scene.add(o)); const t0 = performance.now(); built(60000, (k, ms) => UI.load(.90 + .08 * k, ms > 5000 ? 'First visit takes longer' : 'Almost ready')).then(async () => { performance.mark('shaders'); warm(() => { if (par || performance.now() - t0 < 2500) nap(400).then(upgrade).catch(e => console.warn(e)); }); }); };
   performance.mark('code');
   load.onLoad = () => leafy.then(on); load.onError = () => {}; setTimeout(on, 25000);
   window.__world = { RU, river, sun, S, frame, render: draw, vfx, look: look_, R, scene, cam, pace, q: () => qi, setQ, probe, LOD, live, near_, smash, bump, shove, el0, begin, STOPS, GATES, pads, traffic, grass, hgt, way, race: () => race, hits, info: () => R.info.render, key };
