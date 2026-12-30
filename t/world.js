@@ -1,13 +1,13 @@
 // The island: scene, props, car physics, autopilot and camera. Three.js r170.
 import * as THREE from './three.module.min.js';
-import { Look } from './look.js?v=1798589194';
-import { makeVfx } from './vfx.js';
+import { Look } from './look.js?v=1798589378';
+import { makeVfx } from './vfx.js?v=1798589378';
 import { createAudio } from './audio.js?v=4';
 import pack from './pack.js';
-import CAR from './car.js?v=1798589194';
+import CAR from './car.js?v=1798589378';
 import MODELS, { PALETTE } from './models.js';
 import PLANTS, { PLANTPAL } from './plants.js';
-import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD } from './real.js?v=1798589194';
+import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD } from './real.js?v=1798589378';
 (() => {
   performance.mark('begin');
   const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z), PI = Math.PI;
@@ -20,7 +20,7 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD }
   R.debug.checkShaderErrors = false;   // asking for errors makes the browser wait for every shader
   // Picture quality: 0 best to 5 lightest. A short test of the graphics chip picks the first one, pace() below corrects it while driving, and the result is kept for the next visit.
   const STEPS = [
-    { look: 'high', px: 2.1e6, grass: 1, see: 95, trees: 30, sh: 1 }, { look: 'mid', px: 1.5e6, grass: .62, see: 75, trees: 22, sh: 1 }, { look: 'soft', px: 1.15e6, grass: .4, see: 60, trees: 12, sh: 2 },
+    { look: 'high', px: 1.8e6, grass: .85, see: 85, trees: 24, sh: 2 }, { look: 'mid', px: 1.4e6, grass: .6, see: 72, trees: 18, sh: 2 }, { look: 'soft', px: 1.15e6, grass: .4, see: 60, trees: 12, sh: 2 },
     { look: 'half', px: .85e6, grass: .25, see: 48, trees: 6, sh: 2 }, { look: 'half', px: .6e6, grass: .12, see: 38, trees: 0, sh: 3, lite: 1 }, { look: 'tiny', px: .4e6, grass: 0, see: 30, trees: 0, sh: 0, lite: 1 }];
   const kept = (() => { try { return JSON.parse(localStorage.getItem('smati-q')) || {}; } catch (e) { return {}; } })(), keep_ = q => { try { localStorage.setItem('smati-q', JSON.stringify({ q, v: 6 })); } catch (e) {} };
   function probe() { const gl = R.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info'), name = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : ''; if (/swiftshader|llvmpipe|software|basic render/i.test(name)) return 5;
@@ -422,7 +422,7 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD }
   // ---------- picture finish, effects, sound (from the MajdiLab kit) ----------
   const LOOKNOW = { sp: 0, amb: 0, ex: .92, con: .34, sat: 1.16, sh: '#4a2458', shK: .2, hi: '#ffe2b4', hiK: .1, bl: .36, th: 1.15, blur: .12, vig: .2, rays: .3, rayC: '#ffc890' };
   performance.mark('objects');
-  const look_ = new Look(R, scene, cam, { look: LOOKNOW, quality: STEPS[qi].look, gradeOnly: true }); look_.focus = car.position; look_.warm();
+  const look_ = new Look(R, scene, cam, { look: LOOKNOW, quality: STEPS[qi].look, gradeOnly: true }); look_.focus = car.position;
   look_.U.uW = RU.uW;
   const sunP = V(0, 0, 0);
   let nf = 0; R.shadowMap.autoUpdate = false;
@@ -433,7 +433,7 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD }
   let qn = 0, qt = 0, qb = 0, next = -1;
   function pace(ms) { if (ms > 1500) return; qt += ms; qn++; const a = qt / qn; if (qn < (a > 60 ? 6 : a > 34 ? 16 : 50)) return; qn = qt = 0; if (a > 21 && qi < 5) { if (a < 34 && ++qb < 2) return; qb = 0; next = min(5, qi + (a > 90 ? 3 : a > 45 ? 2 : 1)); } else { qb = 0; if (!asked) keep_(qi); } }
   function setQ(q) { qi = q; next = -1; const Q = STEPS[q]; RU.uLt.value = Q.lite ? 1 : 0; R.setPixelRatio(ratio()); size = ''; look_.quality(Q.look); resize(); lodX = 1e9; if (q > 1 && sun.shadow.mapSize.x > 1024) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } if (!asked) keep_(q); }
-  const vfx = makeVfx({ scene, camera: cam, renderer: R, floor: (x, z) => ground(x, z), cheap: phone, gain: 1.2, unit: 1.6 });
+  const vfx = makeVfx({ later: true, scene, camera: cam, renderer: R, floor: (x, z) => ground(x, z), cheap: phone, gain: 1.2, unit: 1.6 });
   const A = createAudio({ pack, store: 'smati-sound', light: phone }); A.near = 14; A.far = 90; A.listen(cam); window.__A = A; A.play('motor', { vol: 0 }); A.play('sea', { vol: 0 });   // decoded now, they start with the first touch
   // ---------- music: calm tune from recorded instruments, loaded after the island is ready ----------
   let musicOn = true; try { musicOn = localStorage.getItem('smati-music') !== 'off'; } catch (e) {} const musicB = document.getElementById('musicB'), MV = .85; let songOK = null;
@@ -611,7 +611,7 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD }
   let shown = false;
   const on = () => { if (ready++) return; performance.mark('built'); UI.load(.97, 'Almost ready'); let n = 0;
     for (const s of STOPS) s.G.traverse(m => { if (m.isMesh && m !== s.film) { m.geometry.computeBoundingSphere(); m.updateWorldMatrix(true, false); const e = m.matrixWorld.elements, r = m.geometry.boundingSphere.radius * hypot(e[0], e[1], e[2]); if (r < 4) BITS.push({ m, r }); } });
-    const warm = () => { if (n++ < 4) { frame(.016); draw(); setTimeout(() => requestAnimationFrame(warm), 30); return; } time = 0; shown = true; performance.mark('shown'); btn.disabled = el('tourB').disabled = false; UI.load(1); };
+    const warm = () => { if (n++ < 4) { frame(.016); draw(); setTimeout(() => requestAnimationFrame(warm), 30); return; } time = 0; shown = true; performance.mark('shown'); setTimeout(() => look_.warm(), 1200); btn.disabled = el('tourB').disabled = false; UI.load(1); };
     // all shaders are built at the same time in the background, so the page keeps moving
     R.setRenderTarget(look_.M); Promise.race([R.compileAsync(scene, cam).catch(() => {}), new Promise(r => setTimeout(r, 20000))]).then(() => { performance.mark('shaders'); R.setRenderTarget(null); warm(); }); };
   performance.mark('code');

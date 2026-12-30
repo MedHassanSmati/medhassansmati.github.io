@@ -123,7 +123,7 @@ export function makeVfx(o) {
   const step = fx.step.bind(fx); fx.step = dt => { step(dt); fx.draw(); };
   fx.root = root; fx.calls = () => { let n = 0; root.traverseVisible(m => { if (m.isMesh && m.visible) n++; }); return n; };
   fx.dispose = () => { fx.clear(); root.removeFromParent(); for (const m of Object.values(bits)) m.dispose(); for (const x of trash) x.dispose?.(); trash.length = 0; };
-  if (o.renderer) { const vis = []; root.traverse(m => { if (m !== root) { vis.push([m, m.visible]); m.visible = true; } }); fx.ready.then(() => { o.renderer.initTexture?.(tex0); }); o.renderer.compile(scene, cam); for (const [m, v] of vis) m.visible = v; }      // build the shaders now, not at the first explosion
+  if (o.renderer) { const vis = []; root.traverse(m => { if (m !== root) { vis.push([m, m.visible]); m.visible = true; } }); fx.ready.then(() => { o.renderer.initTexture?.(tex0); }); if (!o.later) o.renderer.compile(scene, cam); for (const [m, v] of vis) m.visible = v; }      // build the shaders now, not at the first explosion
   fx.draw(); return fx;
 }
 const RAMP0 = ramp('fire');
