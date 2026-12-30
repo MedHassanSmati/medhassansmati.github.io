@@ -1,13 +1,13 @@
 // The island: scene, props, car physics, autopilot and camera. Three.js r170.
 import * as THREE from './three.module.min.js';
-import { Look } from './look.js?v=1798590872';
-import { makeVfx } from './vfx.js?v=1798590872';
+import { Look } from './look.js?v=1798591036';
+import { makeVfx } from './vfx.js?v=1798591036';
 import { createAudio } from './audio.js?v=4';
 import pack from './pack.js';
-import CAR from './car.js?v=1798590872';
+import CAR from './car.js?v=1798591036';
 import MODELS, { PALETTE } from './models.js';
 import PLANTS, { PLANTPAL } from './plants.js';
-import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from './real.js?v=1798590872';
+import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from './real.js?v=1798591036';
 (() => {
   performance.mark('begin');
   const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z), PI = Math.PI;
@@ -309,7 +309,7 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from
   cubes.forEach((c, i) => { Object.assign(c, { x: c.hx, y: c.hy, z: c.hz, vx: 0, vy: 0, vz: 0, r: new T.Euler(), w: [0, 0, 0], live: 0, t: 0 }); blocks.setColorAt(i, col.set('#d8321f')); blocks.setMatrixAt(i, mat(c.x, c.y, c.z)); });
 
   // ---------- ball ----------
-  const ball = mesh(new T.SphereGeometry(.85, 20, 14), new T.MeshStandardMaterial({ roughness: .5, map: (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#1b2438'; for (let y = 0; y < 4; y++) for (let x = 0; x < 6; x++) { g.beginPath(); for (let k = 0; k < 5; k++) g.lineTo(x * 43 + (y % 2 ? 21 : 0) + cos(k * 1.257) * 11, y * 34 + 14 + sin(k * 1.257) * 10); g.fill(); } const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })() }), 34, .85, 5); scene.add(ball);
+  const ball = mesh(new T.SphereGeometry(.85, 20, 14), real(new T.MeshStandardMaterial({ roughness: .5, map: (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#1b2438'; for (let y = 0; y < 4; y++) for (let x = 0; x < 6; x++) { g.beginPath(); for (let k = 0; k < 5; k++) g.lineTo(x * 43 + (y % 2 ? 21 : 0) + cos(k * 1.257) * 11, y * 34 + 14 + sin(k * 1.257) * 10); g.fill(); } const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })() }), { local: true, lite: true, kind: 0 }), 34, .85, 5); scene.add(ball);
   const bv = V(0, 0, 0); let goalAt = -9;
 
   // ---------- moving grass ----------

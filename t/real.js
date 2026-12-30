@@ -7,6 +7,8 @@ export const SUN = new T.Vector3(-.24, .215, .95).normalize();
 // smooth random values in a small 3D picture: one read instead of eight sums for every pixel
 const noiseTex = (() => { const n = 64, d = new Uint8Array(n * n * n); let s = 1234567; for (let i = 0; i < d.length; i++) { s = Math.imul(s, 1664525) + 1013904223 | 0; d[i] = s >>> 24; } const t = new T.Data3DTexture(d, n, n, n); t.format = T.RedFormat; t.minFilter = t.magFilter = T.LinearFilter; t.wrapS = t.wrapT = t.wrapR = T.RepeatWrapping; t.unpackAlignment = 1; t.needsUpdate = true; return t; })();
 export const RU = { tN3: { value: noiseTex }, uW: { value: 0 }, uRes: { value: new T.Vector2(1, 1) }, uT: { value: 0 }, uN: { value: 0 }, uCar: { value: new T.Vector3() }, uDir: { value: new T.Vector3(0, 0, 1) } };   // uN: night 0 to 1; uCar, uDir: headlights   // uW: place of the wipe line, 0 = all real, 1 = all toy
+// a white dot as the picture of plain surfaces: then they share one shader with the ones that have a picture
+const WHITE = new T.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); WHITE.colorSpace = T.SRGBColorSpace; WHITE.needsUpdate = true;
 /** every surface has a rich material and a small twin of it */
 const pair = (rich, twin) => { rich.userData.twin = twin; twin.userData.rich = rich; return rich; };
 const f3 = v => `vec3(${v.x.toFixed(4)},${v.y.toFixed(4)},${v.z.toFixed(4)})`;
@@ -111,7 +113,7 @@ export function real(m, { local = false, lite = false, kind = null, baked = fals
       .replace('#include <fog_fragment>', '');
   };
   // the small twin: plain colours and simple light. It opens the island, and weak computers keep it
-  const q = new T.MeshLambertMaterial({ map: m.map, side: m.side, alphaTest: m.alphaTest, alphaToCoverage: m.alphaToCoverage, transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite, vertexColors: m.vertexColors }); q.color = m.color; pair(m, q); q.customProgramCacheKey = () => `twin${baked}${kind == null ? 'a' : 'u'}${+sway}${+!!blades}${+cards}`;
+  const q = new T.MeshLambertMaterial({ map: m.map || WHITE, side: T.DoubleSide, forceSinglePass: true, alphaTest: m.alphaTest, alphaToCoverage: m.alphaToCoverage, transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite, vertexColors: m.vertexColors }); q.color = m.color; pair(m, q); q.customProgramCacheKey = () => `twin${baked}${kind == null ? 'a' : 'u'}${+sway}${+!!blades}${+cards}`;
   q.onBeforeCompile = s => { vertex(s); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying float vKd;varying vec3 vWp,vNp;${baked ? 'varying float vAo;' : ''}${blades ? 'varying float vGr;' : ''}uniform vec3 uCar,uDir;${NOISE}\nfloat gSss,gGlow,gMir;vec3 gFlat;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
