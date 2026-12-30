@@ -1,13 +1,13 @@
 // The island: scene, props, car physics, autopilot and camera. Three.js r170.
 import * as THREE from './three.module.min.js';
-import { Look } from './look.js?v=1798591168';
-import { makeVfx } from './vfx.js?v=1798591168';
+import { Look } from './look.js?v=1798591312';
+import { makeVfx } from './vfx.js?v=1798591312';
 import { createAudio } from './audio.js?v=4';
 import pack from './pack.js';
-import CAR from './car.js?v=1798591168';
+import CAR from './car.js?v=1798591312';
 import MODELS, { PALETTE } from './models.js';
 import PLANTS, { PLANTPAL } from './plants.js';
-import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from './real.js?v=1798591168';
+import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from './real.js?v=1798591312';
 (() => {
   performance.mark('begin');
   const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z), PI = Math.PI;
@@ -434,8 +434,8 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from
     { const f = grass.U.uGs.value * .36, a = atan2(cl.x - cp.x, cl.z - cp.z); grass.U.uGc.value.set(cam.position.x + sin(a) * f, cam.position.z + cos(a) * f); grass.U.uCarG.value.set(S.x, S.z, S.y); grass.visible = STEPS[qi].grass > 0; grass.geometry.instanceCount = Math.ceil(grass.all * STEPS[qi].grass); grass.U.uGs.value = 50 + 42 * STEPS[qi].grass; }
     river.U.uCar.value.set(S.x, S.z, abs(S.z - FORD[0]) < 9 ? min(1, abs(S.v) / 8) : 0, 0); river.mirror(cam, real_ && full && qi < 1 && abs(cam.position.z - FORD[0]) < 40, [dust]); look_.draw(); };
   // Measures the time between frames. Slow: lighter picture, two or three steps at once when it is very slow. The change is made before a frame is drawn, never after it, or the page behind shows for a moment.
-  let qn = 0, qt = 0, qb = 0, next = -1;
-  function pace(ms) { if (ms > 1500) return; qt += ms; qn++; const a = qt / qn; if (qn < (a > 60 ? 6 : a > 34 ? 16 : 50)) return; qn = qt = 0; if (a > 21 && qi < 5) { if (a < 34 && ++qb < 2) return; qb = 0; next = min(5, qi + (a > 90 ? 3 : a > 45 ? 2 : 1)); } else { qb = 0; if (!asked) keep_(qi); } }
+  let qn = 0, qt = 0, qb = 0, next = -1, busy = false;
+  function pace(ms) { if (busy || ms > 1500) { qn = qt = 0; return; } qt += ms; qn++; const a = qt / qn; if (qn < (a > 60 ? 6 : a > 34 ? 16 : 50)) return; qn = qt = 0; if (a > 21 && qi < 5) { if (a < 34 && ++qb < 2) return; qb = 0; next = min(5, qi + (a > 90 ? 3 : a > 45 ? 2 : 1)); } else { qb = 0; if (!asked) keep_(qi); } }
   const dress = rich => scene.traverse(o => { const u = o.material?.userData, m = u && (rich ? u.rich : u.twin); if (m) o.material = m; });
   function setQ(q) { qi = q; next = -1; const Q = STEPS[q]; dress(full && !Q.lite); R.setPixelRatio(ratio()); size = ''; look_.quality(full || q === 5 ? Q.look : 'half'); resize(); lodX = 1e9; if (q > 1 && sun.shadow.mapSize.x > 1024) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } if (!asked) keep_(q); }
   const vfx = makeVfx({ later: true, light: false, scene, camera: cam, renderer: R, floor: (x, z) => ground(x, z), cheap: phone, gain: 1.2, unit: 1.6 });
@@ -620,18 +620,19 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from
   // one shader after the other, so driving stays smooth meanwhile
   async function upgrade() { const ok = () => !STEPS[qi].lite; performance.mark('u0'); for (const o of later) if (o) { R.setRenderTarget(look_.M); R.compile(o, cam, scene); R.setRenderTarget(null); await built(60000); } if (!ok()) return;
     await reflections(); const seen = new Set(), todo = []; scene.traverse(o => { const m = o.material?.userData?.rich, k = m && m.uuid + !!o.isInstancedMesh + o.receiveShadow; if (m && !seen.has(k)) { seen.add(k); todo.push([o, m]); } });
+    for (const [o, m] of todo) { const q = o.material; o.material = m; R.setRenderTarget(look_.M); R.compile(o, cam, scene); R.setRenderTarget(null); o.material = q; if (!await built(120000) || !ok()) return; await nap(200); }
+    performance.mark('u2'); await look_.prepare(STEPS[qi].look); if (!ok()) return; performance.mark('u3');
+    // draw each one once where nobody sees it, so the first real frame does not stutter
     const tiny = look_.tiny(STEPS[qi].look), c1 = cam.clone(); c1.layers.set(5); sun.layers.enable(5); hemi.layers.enable(5);
-    for (const [o, m] of todo) { const q = o.material; o.material = m; R.setRenderTarget(look_.M); R.compile(o, cam, scene); R.setRenderTarget(null); o.material = q; if (!await built(120000) || !ok()) return; await nap(20);
-      // draw it once where nobody sees it, so its first real frame does not stutter
-      const v = o.visible, f = o.frustumCulled, tm = R.toneMapping; o.material = m; o.visible = true; o.frustumCulled = false; o.layers.enable(5); R.toneMapping = T.NoToneMapping; R.shadowMap.needsUpdate = false; R.setRenderTarget(tiny); R.render(scene, c1); R.setRenderTarget(null); R.toneMapping = tm; o.layers.disable(5); o.visible = v; o.frustumCulled = f; o.material = q; await nap(20); }
+    for (const [o, m] of todo) { const q = o.material, v = o.visible, f = o.frustumCulled, tm = R.toneMapping; o.material = m; o.visible = true; o.frustumCulled = false; o.layers.enable(5); R.toneMapping = T.NoToneMapping; R.shadowMap.needsUpdate = false; R.setRenderTarget(tiny); R.render(scene, c1); R.setRenderTarget(null); R.toneMapping = tm; o.layers.disable(5); o.visible = v; o.frustumCulled = f; o.material = q; await nap(50); }
     tiny.dispose();
-    performance.mark('u2'); await look_.prepare(STEPS[qi].look); if (!ok()) return; performance.mark('rich'); full = true; setQ(qi); }
+    if (!ok()) return; performance.mark('rich'); full = true; setQ(qi); }
   const on = () => { if (ready++) return; performance.mark('built'); UI.load(.90, 'Almost ready'); let n = 0;
     for (const s of STOPS) s.G.traverse(m => { if (m.isMesh && m !== s.film) { m.geometry.computeBoundingSphere(); m.updateWorldMatrix(true, false); const e = m.matrixWorld.elements, r = m.geometry.boundingSphere.radius * hypot(e[0], e[1], e[2]); if (r < 4) BITS.push({ m, r }); } });
     const warm = done => { if (n++ < 4) { frame(.016); draw(); setTimeout(() => requestAnimationFrame(() => warm(done)), 30); return; } time = 0; shown = true; performance.mark('shown'); btn.disabled = el('tourB').disabled = false; UI.load(1); done?.(); };
     // all shaders are built at the same time in the background, so the page keeps moving
     // effects that nobody sees yet are left for later
-    later = scene.children.filter(o => o === clouds || o.name === 'vfx' || o === gate); later.forEach(o => scene.remove(o)); dress(false); R.setRenderTarget(look_.M); R.compile(scene, cam); R.setRenderTarget(null); later.forEach(o => scene.add(o)); const t0 = performance.now(); built(60000, (k, ms) => UI.load(.90 + .08 * k, ms > 5000 ? 'First visit takes longer' : 'Almost ready')).then(async () => { performance.mark('shaders'); warm(() => { if (par || performance.now() - t0 < 2500) nap(400).then(upgrade).catch(e => console.warn(e)); }); }); };
+    later = scene.children.filter(o => o === clouds || o.name === 'vfx' || o === gate); later.forEach(o => scene.remove(o)); dress(false); R.setRenderTarget(look_.M); R.compile(scene, cam); R.setRenderTarget(null); later.forEach(o => scene.add(o)); const t0 = performance.now(); built(60000, (k, ms) => UI.load(.90 + .08 * k, ms > 5000 ? 'First visit takes longer' : 'Almost ready')).then(async () => { performance.mark('shaders'); warm(() => { if (par || performance.now() - t0 < 2500) nap(2500).then(() => { busy = true; return upgrade(); }).catch(e => console.warn(e)).finally(() => { busy = false; }); }); }); };
   performance.mark('code');
   load.onLoad = () => leafy.then(on); load.onError = () => {}; setTimeout(on, 25000);
   window.__world = { RU, river, sun, S, frame, render: draw, vfx, look: look_, R, scene, cam, pace, q: () => qi, setQ, probe, LOD, live, near_, smash, bump, shove, el0, begin, STOPS, GATES, pads, traffic, grass, hgt, way, race: () => race, hits, info: () => R.info.render, key };

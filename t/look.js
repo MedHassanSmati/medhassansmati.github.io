@@ -160,7 +160,7 @@ export class Look {
   /** build the shaders of a level in the background. The picture keeps running with the level it has */
   async prepare(name) { const was = this.L, cur = this.cur.rays, sp = this.state.punch, L = LEVELS[name], jobs = [], list = [], add = (m, to) => { list.push([m, to]); this.q.material = m; this.R.setRenderTarget(to); jobs.push(this.R.compileAsync(this.qs, this.qc)); }; this.L = L;
     for (const r of [0, .3]) for (const p of [0, 1]) { this.cur.rays = r; this.state.punch = p; add(this.final(), null); } if (L.bloom) { add(this.mat('D', DOWN), this.M); add(this.mat('U', UP), this.M); } if (L.rays) add(this.mat('R', RAYS), this.M);
-    this.L = was; this.cur.rays = cur; this.state.punch = sp; this.R.setRenderTarget(null); await Promise.all(jobs);
+    this.L = was; this.cur.rays = cur; this.state.punch = sp; this.R.setRenderTarget(null); await Promise.all(jobs); await new Promise(r => setTimeout(r, 3000));   // some browsers say ready a little too early
     // the first drawing with a shader is slow too: draw one hidden pixel with each, one per frame
     const R = this.R, small = target(8, 8), ac = R.autoClear; for (const [m, to] of list) { await new Promise(r => requestAnimationFrame(r)); this.U.tC.value ||= small.texture; this.q.material = m; R.autoClear = false; if (to) R.setRenderTarget(small); else { R.setRenderTarget(null); R.setScissorTest(true); R.setScissor(0, 0, 1, 1); } R.render(this.qs, this.qc); R.setScissorTest(false); R.setRenderTarget(null); R.autoClear = ac; } small.dispose(); }
   /** a tiny target like the one the scene is drawn into at a level */
