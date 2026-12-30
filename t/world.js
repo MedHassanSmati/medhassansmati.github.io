@@ -1,13 +1,13 @@
 // The island: scene, props, car physics, autopilot and camera. Three.js r170.
 import * as THREE from './three.module.min.js';
-import { Look } from './look.js?v=1798590186';
-import { makeVfx } from './vfx.js?v=1798590186';
+import { Look } from './look.js?v=1798590329';
+import { makeVfx } from './vfx.js?v=1798590329';
 import { createAudio } from './audio.js?v=4';
 import pack from './pack.js';
-import CAR from './car.js?v=1798590186';
+import CAR from './car.js?v=1798590329';
 import MODELS, { PALETTE } from './models.js';
 import PLANTS, { PLANTPAL } from './plants.js';
-import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD } from './real.js?v=1798590186';
+import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD } from './real.js?v=1798590329';
 (() => {
   performance.mark('begin');
   const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z), PI = Math.PI;
@@ -433,7 +433,7 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD }
   let qn = 0, qt = 0, qb = 0, next = -1;
   function pace(ms) { if (ms > 1500) return; qt += ms; qn++; const a = qt / qn; if (qn < (a > 60 ? 6 : a > 34 ? 16 : 50)) return; qn = qt = 0; if (a > 21 && qi < 5) { if (a < 34 && ++qb < 2) return; qb = 0; next = min(5, qi + (a > 90 ? 3 : a > 45 ? 2 : 1)); } else { qb = 0; if (!asked) keep_(qi); } }
   function setQ(q) { qi = q; next = -1; const Q = STEPS[q]; RU.uLt.value = Q.lite || !full ? 1 : 0; R.setPixelRatio(ratio()); size = ''; look_.quality(full || q === 5 ? Q.look : 'half'); resize(); lodX = 1e9; if (q > 1 && sun.shadow.mapSize.x > 1024) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } if (!asked) keep_(q); }
-  const vfx = makeVfx({ later: true, scene, camera: cam, renderer: R, floor: (x, z) => ground(x, z), cheap: phone, gain: 1.2, unit: 1.6 });
+  const vfx = makeVfx({ later: true, light: false, scene, camera: cam, renderer: R, floor: (x, z) => ground(x, z), cheap: phone, gain: 1.2, unit: 1.6 });
   const A = createAudio({ pack, store: 'smati-sound', light: phone }); A.near = 14; A.far = 90; A.listen(cam); window.__A = A; A.play('motor', { vol: 0 }); A.play('sea', { vol: 0 });   // decoded now, they start with the first touch
   // ---------- music: calm tune from recorded instruments, loaded after the island is ready ----------
   let musicOn = true; try { musicOn = localStorage.getItem('smati-music') !== 'off'; } catch (e) {} const musicB = document.getElementById('musicB'), MV = .85; let songOK = null;
