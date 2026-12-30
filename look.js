@@ -28,6 +28,7 @@ export const PLAIN = { ...BASE, name: 'Plain', top: '#87a5c0', low: '#a9bccb', f
 export const LEVELS = {
   high: { msaa: 4, bloom: [2, 4, 8, 16], ao: 0, rays: 1, blur: 8, punch: 1, bright: 1 },
   mid: { msaa: 4, bloom: [4, 8, 16], ao: 0, rays: 0, blur: 5, punch: 1, bright: 1 },
+  soft: { msaa: 2, bloom: [4, 8], ao: 0, rays: 0, blur: 0, punch: 0, bright: 1 },
   half: { msaa: 2, bloom: null, ao: 0, rays: 0, blur: 0, punch: 0, bright: 0 },
   tiny: { msaa: 0, bloom: null, ao: 0, rays: 0, blur: 0, punch: 0, bright: 0 },
   phone: { msaa: 4, bloom: null, ao: 0, rays: 0, blur: 0, punch: 0, bright: 0 },      // one extra pass, one read per pixel
@@ -157,7 +158,7 @@ export class Look {
   mat(key, fs, defs = {}) { return this.mats[key] ||= new T.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, defines: defs, uniforms: this.U, depthTest: false, depthWrite: false, toneMapped: false, blending: T.NoBlending }); }
   final() { const L = this.L, d = { BLUR: this.cur.blur > .02 ? L.blur : 0, BSPR: L.blur > 5 ? '1.7' : '1.4' }; if (L.bloom && this.cur.bl > .004) d.BLOOM = 1; if (L.ao) d.AO = 1; if (L.rays && this.cur.rays > .004) d.RAYS = 1; if (L.punch && this.state.punch > .004) d.PUNCH = 1; if (this.edge) d.EDGE = 1; return this.mat('F' + JSON.stringify(d), FINAL, d); }
   /** build every shader now, behind a loading screen, so no look or hit stutters later */
-  warm() { const was = this.cur, sp = this.state.punch; for (const n in LOOKS) for (const p of [0, 1]) { this.cur = full(n); this.state.punch = p; if (this.L.direct) continue; this.need(); this.q.material = this.final(); this.R.compile(this.qs, this.qc); } this.cur = was; this.state.punch = sp; if (!this.L.direct) this.need(); return this; }
+  warm() { const was = this.cur.rays, sp = this.state.punch; for (const r of [0, .3]) for (const p of [0, 1]) { this.cur.rays = r; this.state.punch = p; if (this.L.direct) continue; this.need(); this.q.material = this.final(); this.R.compile(this.qs, this.qc); } this.cur.rays = was; this.state.punch = sp; if (!this.L.direct) this.need(); return this; }
   // ----- each frame
   step(dt) {
     this.t += dt; const g = this.go, s = this.state; if (g) { g.k = Math.min(1, g.k + dt / g.s); blend(this.cur, g.a, g.b, soft(g.k)); if (g.k >= 1) this.go = null; }
