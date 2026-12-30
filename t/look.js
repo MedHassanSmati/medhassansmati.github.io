@@ -118,7 +118,7 @@ const target = (w, h, o = {}) => { const small = !o.half, r = new T.WebGLRenderT
 export class Look {
   constructor(R, scene, cam, o = {}) {
     Object.assign(this, { R, scene, cam, t: 0, cur: full(o.look || 'toybox'), state: { hurt: 0, hurtTo: 0, pow: 0, powTo: 0, powC: new T.Color('#ffd23c'), flash: 0, fc: new T.Color('#fff'), punch: 0 }, id: typeof o.look === 'string' ? o.look : o.look ? 'custom' : 'toybox', split: 0, focus: null, flashes: [], made: [], quads: 0, mats: {} });
-    this.calm = o.calm ?? (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion:reduce)').matches); const S = scene, mk = x => (S.add(x), this.made.push(x), x);
+    this.calm = o.calm ?? (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion:reduce)').matches); const S = scene, mk = x => { if (!o.gradeOnly) { S.add(x); this.made.push(x); } return x; };   // with gradeOnly the lights belong to the game: nothing is added
     this.was = { fog: S.fog, bg: S.background, envI: S.environmentIntensity, tm: R.toneMapping, te: R.toneMappingExposure, ac: R.autoClear };
     this.hemi = o.hemi || mk(new T.HemisphereLight('#fff', '#888', 1)); this.sun = o.sun || mk(new T.DirectionalLight('#fff', 2)); if (!o.sun) { mk(this.sun.target); const s = this.sun; s.castShadow = true; s.shadow.mapSize.set(1024, 1024); s.shadow.bias = -.0004; s.shadow.normalBias = .03; Object.assign(s.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 60 }); }
     this.rim = new T.DirectionalLight('#fff', 0); if (!o.gradeOnly) { mk(this.rim); mk(this.rim.target); } this.fogWas = S.fog && { c: S.fog.color, n: S.fog.near, f: S.fog.far }; if (!S.fog) S.fog = new T.Fog('#fff', 26, 90); if (!o.gradeOnly) S.fog.color = new T.Color();

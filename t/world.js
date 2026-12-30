@@ -1,13 +1,13 @@
 // The island: scene, props, car physics, autopilot and camera. Three.js r170.
 import * as THREE from './three.module.min.js';
-import { Look } from './look.js?v=1798591467';
-import { makeVfx } from './vfx.js?v=1798591467';
+import { Look } from './look.js?v=1798591817';
+import { makeVfx } from './vfx.js?v=1798591817';
 import { createAudio } from './audio.js?v=4';
 import pack from './pack.js';
-import CAR from './car.js?v=1798591467';
+import CAR from './car.js?v=1798591817';
 import MODELS, { PALETTE } from './models.js';
 import PLANTS, { PLANTPAL } from './plants.js';
-import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from './real.js?v=1798591467';
+import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from './real.js?v=1798591817';
 (() => {
   performance.mark('begin');
   const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z), PI = Math.PI;
@@ -40,6 +40,7 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from
 
   // ---------- light and sky ----------
   const hemi = new T.HemisphereLight(0xc89ad6, 0x7a4430, .55); scene.add(hemi);
+  const HEM = [hemi.color.clone(), hemi.groundColor.clone()], skyLight = k => { hemi.intensity = 1; hemi.color.copy(HEM[0]).multiplyScalar(k); hemi.color.r += 1; hemi.color.g += 1; hemi.color.b += 1; hemi.groundColor.copy(HEM[1]).multiplyScalar(k); hemi.groundColor.r += .246; hemi.groundColor.g += .246; hemi.groundColor.b += .246; }; skyLight(.55);
   const sun = new T.DirectionalLight(0xffa65f, 9.4); sun.castShadow = true;
   sun.shadow.mapSize.set(...(qi > 1 ? [1024, 1024] : [2048, 2048])); if (qi === 5) sun.castShadow = false;
   Object.assign(sun.shadow.camera, { left: -50, right: 50, top: 27, bottom: -20, near: 5, far: 260 });
@@ -353,7 +354,7 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from
   // ---------- night ----------
   let night = 0, nightTo = 0; const dayC = new T.Color(0xffa65f), moonC = new T.Color(0x8fa8ff);
   const pools = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(.35, '#8a8a8a'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); const q = new T.PlaneGeometry(1, 1); q.rotateX(-PI / 2); const m = new T.InstancedMesh(q, new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), color: 0xffa94d, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false }), lamps.length + STOPS.length); lamps.forEach(([x, z, a], i) => m.setMatrixAt(i, mat(x + sin(a) * 1.6, .19, z + cos(a) * 1.6, 0, 0, 0, 13))); STOPS.forEach((s, i) => { const [x, z] = s.w(0, 5); m.setMatrixAt(lamps.length + i, mat(x, .2, z, s.ry, 0, 0, 26, 1, 17)); }); m.visible = false; m.renderOrder = 1; scene.add(m); return m; })();
-  function nightStep(dt) { if (night === nightTo && nightStep.done) return; nightStep.done = night === nightTo; night += Math.sign(nightTo - night) * min(abs(nightTo - night), dt * .8); const n = night * night * (3 - 2 * night); RU.uN.value = n; sun.color.copy(dayC).lerp(moonC, n); sun.intensity = 9.4 + (1.5 - 9.4) * n; hemi.intensity = .55 + (.2 - .55) * n; scene.environmentIntensity = .36 + (.06 - .36) * n; pools.material.opacity = n * .62; pools.visible = n > .02; }
+  function nightStep(dt) { if (night === nightTo && nightStep.done) return; nightStep.done = night === nightTo; night += Math.sign(nightTo - night) * min(abs(nightTo - night), dt * .8); const n = night * night * (3 - 2 * night); RU.uN.value = n; sun.color.copy(dayC).lerp(moonC, n); sun.intensity = 9.4 + (1.5 - 9.4) * n; skyLight(.55 + (.2 - .55) * n); scene.environmentIntensity = .36 + (.06 - .36) * n; pools.material.opacity = n * .62; pools.visible = n > .02; }
   UI.night = on => { nightTo = (on === undefined ? !nightTo : on) ? 1 : 0; if (nightTo && toy) UI.look(false); const b = document.getElementById('nightB'); b.setAttribute('aria-pressed', !!nightTo); b.querySelector('span').textContent = tr_(nightTo ? 'Day' : 'Night'); b.setAttribute('aria-label', tr_(nightTo ? 'Day' : 'Night')); };
   document.getElementById('nightB').onclick = e => { UI.night(); e.currentTarget.blur(); };
 

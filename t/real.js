@@ -98,6 +98,7 @@ export function real(m, { local = false, lite = false, kind = null, baked = fals
       .replace('#include <opaque_fragment>', `
       vec3 vd=normalize(vWp-cameraPosition);
       if(gR>.5){vec3 sv=normalize((viewMatrix*vec4(SUNDIR,0.)).xyz),ev=normalize(vViewPosition);
+        outgoingLight+=diffuseColor.rgb*.62*max(normalize((vec4(normal,0.)*viewMatrix).xyz).y,0.);
         float back=pow(max(dot(vd,SUNDIR),0.),3.),wrap=smoothstep(-.5,.6,dot(normal,sv)),rim=pow(1.-max(dot(normal,ev),0.),3.6);
         outgoingLight+=diffuseColor.rgb*vec3(1.,.74,.40)*gSss*(back*3.2+.35)*mix(1.,.10,uN);                                       // light through leaves and cloth
         outgoingLight+=vec3(1.,.62,.36)*mix(vec3(1.),vec3(.16,.24,.45),uN)*${cards ? '.35*' : ''}rim*wrap*(.16+back*.85)*(gRough<.9?1.:.35);                                    // the sun drawn round every edge
@@ -125,7 +126,7 @@ export function real(m, { local = false, lite = false, kind = null, baked = fals
       .replace('#include <opaque_fragment>', `
       vec3 vd=normalize(vWp-cameraPosition),wn=normalize((vec4(normal,0.)*viewMatrix).xyz);
       if(isReal()>.5){float back=pow(max(dot(vd,SUNDIR),0.),3.),ndv=1.-max(dot(-vd,wn),0.);vec3 hz=hazeCol(vd);
-        outgoingLight+=diffuseColor.rgb*(mix(vec3(.50,.40,.42),vec3(.05,.065,.13),uN)*(.65+.35*wn.y)${baked === 'soft' ? '*1.35' : ''}+vec3(1.,.74,.40)*gSss*(back*3.2+.35)*mix(1.,.10,uN));
+        outgoingLight+=diffuseColor.rgb*(.62*max(wn.y,0.)+mix(vec3(.50,.40,.42),vec3(.05,.065,.13),uN)*(.65+.35*wn.y)${baked === 'soft' ? '*1.35' : ''}+vec3(1.,.74,.40)*gSss*(back*3.2+.35)*mix(1.,.10,uN));
         ${baked ? 'outgoingLight*=mix(.42,1.2,vAo*vAo);' : ''}
         if(uN>.01){vec3 hv=vWp-uCar;float hd=length(hv);vec3 hn=hv/max(hd,.001);outgoingLight+=diffuseColor.rgb*vec3(1.,.86,.62)*smoothstep(.82,.985,dot(hn,uDir))*smoothstep(46.,4.,hd)*smoothstep(0.,2.5,hd)*uN*6.5*(.35+.65*max(dot(wn,-hn),0.));}
         outgoingLight+=hz*gMir*(.08+.92*ndv*ndv*ndv*ndv)+gFlat*gGlow*2.6;float dist=length(vWp-cameraPosition),dens=1.-exp(-max(dist-14.,0.)*.0021*exp(-max(vWp.y,0.)*.03)-dist*dist*.0000038);outgoingLight=mix(outgoingLight,hz,clamp(dens,0.,.86));
