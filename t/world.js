@@ -1,13 +1,13 @@
 // The island: scene, props, car physics, autopilot and camera. Three.js r170.
 import * as THREE from './three.module.min.js';
-import { Look } from './look.js?v=1798591971';
-import { makeVfx } from './vfx.js?v=1798591971';
+import { Look } from './look.js?v=1798592093';
+import { makeVfx } from './vfx.js?v=1798592093';
 import { createAudio } from './audio.js?v=4';
 import pack from './pack.js';
-import CAR from './car.js?v=1798591971';
+import CAR from './car.js?v=1798592093';
 import MODELS, { PALETTE } from './models.js';
 import PLANTS, { PLANTPAL } from './plants.js';
-import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from './real.js?v=1798591971';
+import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from './real.js?v=1798592093';
 (() => {
   performance.mark('begin');
   const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z), PI = Math.PI;
@@ -621,7 +621,8 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from
   // one shader after the other, so driving stays smooth meanwhile
   async function upgrade(quick) { const ok = () => !STEPS[qi].lite; performance.mark('u0'); { R.setRenderTarget(look_.M); R.compile(scene, cam); R.setRenderTarget(null); await built(60000); } if (!ok()) return;
     await reflections(); const seen = new Set(), todo = []; scene.traverse(o => { const m = o.material?.userData?.rich, k = m && m.uuid + !!o.isInstancedMesh + o.receiveShadow; if (m && !seen.has(k)) { seen.add(k); todo.push([o, m]); } });
-    for (const [o, m] of todo) { const q = o.material; o.material = m; R.setRenderTarget(look_.M); R.compile(scene, cam); R.setRenderTarget(null); o.material = q; const t = performance.now(); if (!await built(120000) || !ok()) return; if (performance.now() - t > 90) quick = false; if (!quick) await nap(200); }
+    if (quick) { dress(true); R.setRenderTarget(look_.M); R.compile(scene, cam); R.setRenderTarget(null); dress(false); const t = performance.now(); if (!await built(120000)) return; if (performance.now() - t > 600) quick = false; }
+    else for (const [o, m] of todo) { const q = o.material; o.material = m; R.setRenderTarget(look_.M); R.compile(scene, cam); R.setRenderTarget(null); o.material = q; if (!await built(120000) || !ok()) return; await nap(200); }
     performance.mark('u2'); await look_.prepare(STEPS[qi].look, quick ? 0 : 3000); if (!ok()) return; performance.mark('u3');
     // draw each one once where nobody sees it, so the first real frame does not stutter
     const tiny = look_.tiny(STEPS[qi].look), c1 = cam.clone(); c1.layers.set(5); sun.layers.enable(5); hemi.layers.enable(5);
