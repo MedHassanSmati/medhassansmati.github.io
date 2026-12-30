@@ -1,13 +1,13 @@
 // The island: scene, props, car physics, autopilot and camera. Three.js r170.
 import * as THREE from './three.module.min.js';
-import { Look } from './look.js?v=1798591312';
-import { makeVfx } from './vfx.js?v=1798591312';
+import { Look } from './look.js?v=1798591467';
+import { makeVfx } from './vfx.js?v=1798591467';
 import { createAudio } from './audio.js?v=4';
 import pack from './pack.js';
-import CAR from './car.js?v=1798591312';
+import CAR from './car.js?v=1798591467';
 import MODELS, { PALETTE } from './models.js';
 import PLANTS, { PLANTPAL } from './plants.js';
-import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from './real.js?v=1798591312';
+import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from './real.js?v=1798591467';
 (() => {
   performance.mark('begin');
   const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z), PI = Math.PI;
@@ -618,9 +618,9 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from
   async function built(limit, tell) { const t = performance.now(); for (;;) { const l = R.info.programs, k = l.filter(p => p.isReady()).length; tell?.(k / l.length, performance.now() - t); if (k === l.length) return true; if (performance.now() - t > limit) return false; await nap(60); } }
   const par = !!R.getContext().getExtension('KHR_parallel_shader_compile');   // the browser can build shaders beside the page
   // one shader after the other, so driving stays smooth meanwhile
-  async function upgrade() { const ok = () => !STEPS[qi].lite; performance.mark('u0'); for (const o of later) if (o) { R.setRenderTarget(look_.M); R.compile(o, cam, scene); R.setRenderTarget(null); await built(60000); } if (!ok()) return;
+  async function upgrade() { const ok = () => !STEPS[qi].lite; performance.mark('u0'); { R.setRenderTarget(look_.M); R.compile(scene, cam); R.setRenderTarget(null); await built(60000); } if (!ok()) return;
     await reflections(); const seen = new Set(), todo = []; scene.traverse(o => { const m = o.material?.userData?.rich, k = m && m.uuid + !!o.isInstancedMesh + o.receiveShadow; if (m && !seen.has(k)) { seen.add(k); todo.push([o, m]); } });
-    for (const [o, m] of todo) { const q = o.material; o.material = m; R.setRenderTarget(look_.M); R.compile(o, cam, scene); R.setRenderTarget(null); o.material = q; if (!await built(120000) || !ok()) return; await nap(200); }
+    for (const [o, m] of todo) { const q = o.material; o.material = m; R.setRenderTarget(look_.M); R.compile(scene, cam); R.setRenderTarget(null); o.material = q; if (!await built(120000) || !ok()) return; await nap(200); }
     performance.mark('u2'); await look_.prepare(STEPS[qi].look); if (!ok()) return; performance.mark('u3');
     // draw each one once where nobody sees it, so the first real frame does not stutter
     const tiny = look_.tiny(STEPS[qi].look), c1 = cam.clone(); c1.layers.set(5); sun.layers.enable(5); hemi.layers.enable(5);
@@ -635,6 +635,6 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from
     later = scene.children.filter(o => o === clouds || o.name === 'vfx' || o === gate); later.forEach(o => scene.remove(o)); dress(false); R.setRenderTarget(look_.M); R.compile(scene, cam); R.setRenderTarget(null); later.forEach(o => scene.add(o)); const t0 = performance.now(); built(60000, (k, ms) => UI.load(.90 + .08 * k, ms > 5000 ? 'First visit takes longer' : 'Almost ready')).then(async () => { performance.mark('shaders'); warm(() => { if (par || performance.now() - t0 < 2500) nap(2500).then(() => { busy = true; return upgrade(); }).catch(e => console.warn(e)).finally(() => { busy = false; }); }); }); };
   performance.mark('code');
   load.onLoad = () => leafy.then(on); load.onError = () => {}; setTimeout(on, 25000);
-  window.__world = { RU, river, sun, S, frame, render: draw, vfx, look: look_, R, scene, cam, pace, q: () => qi, setQ, probe, LOD, live, near_, smash, bump, shove, el0, begin, STOPS, GATES, pads, traffic, grass, hgt, way, race: () => race, hits, info: () => R.info.render, key };
+  window.__world = { RU, river, sun, S, frame, render: draw, vfx, look: look_, R, scene, cam, pace, q: () => qi, setQ, upgrade: () => upgrade(), probe, LOD, live, near_, smash, bump, shove, el0, begin, STOPS, GATES, pads, traffic, grass, hgt, way, race: () => race, hits, info: () => R.info.render, key };
   requestAnimationFrame(loop);
 })();
