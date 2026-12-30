@@ -1,13 +1,13 @@
 // The island: scene, props, car physics, autopilot and camera. Three.js r170.
 import * as THREE from './three.module.min.js';
-import { Look } from './look.js?v=6';
-import { makeVfx } from './vfx.js?v=6';
+import { Look } from './look.js?v=7';
+import { makeVfx } from './vfx.js?v=7';
 import { createAudio } from './audio.js?v=4';
 import pack from './pack.js';
-import CAR from './car.js?v=6';
+import CAR from './car.js?v=7';
 import MODELS, { PALETTE } from './models.js';
 import PLANTS, { PLANTPAL } from './plants.js';
-import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD } from './real.js?v=6';
+import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from './real.js?v=7';
 (() => {
   performance.mark('begin');
   const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z), PI = Math.PI;
@@ -22,12 +22,12 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD }
   const STEPS = [
     { look: 'high', px: 1.8e6, grass: .85, see: 85, trees: 24, sh: 2 }, { look: 'mid', px: 1.4e6, grass: .6, see: 72, trees: 18, sh: 2 }, { look: 'soft', px: 1.15e6, grass: .4, see: 60, trees: 12, sh: 2 },
     { look: 'half', px: .85e6, grass: .25, see: 48, trees: 6, sh: 2 }, { look: 'half', px: .6e6, grass: .12, see: 38, trees: 0, sh: 3, lite: 1 }, { look: 'tiny', px: .4e6, grass: 0, see: 30, trees: 0, sh: 0, lite: 1 }];
-  const kept = (() => { try { return JSON.parse(localStorage.getItem('smati-q')) || {}; } catch (e) { return {}; } })(), keep_ = q => { try { localStorage.setItem('smati-q', JSON.stringify({ q, v: 6 })); } catch (e) {} };
+  const kept = (() => { try { return JSON.parse(localStorage.getItem('smati-q')) || {}; } catch (e) { return {}; } })(), keep_ = q => { try { localStorage.setItem('smati-q', JSON.stringify({ q, v: 6, t: Date.now() })); } catch (e) {} };
   function probe() { const gl = R.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info'), name = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : ''; if (/swiftshader|llvmpipe|software|basic render/i.test(name)) return 5;
-    const s = new T.Scene(), c = new T.Camera(), t = new T.WebGLRenderTarget(512, 512), px = new Uint8Array(4), m = new T.ShaderMaterial({ depthTest: false, uniforms: { a: { value: 0 } }, vertexShader: 'void main(){gl_Position=vec4(position.xy*2.,0.,1.);}', fragmentShader: 'uniform float a;void main(){vec2 p=gl_FragCoord.xy*.01+a;float s=0.;for(int i=0;i<160;i++){p=fract(p*1.37+p.yx*.61+.13);s+=p.x*p.y;}gl_FragColor=vec4(fract(s));}' }), q = new T.Mesh(new T.PlaneGeometry(1, 1), m); q.frustumCulled = false; s.add(q); R.setRenderTarget(t);
-    let best = 1e9; for (let i = 0; i < 7; i++) { m.uniforms.a.value = i; const n = performance.now(); for (let k = 0; k < 2; k++) R.render(s, c); R.readRenderTargetPixels(t, 0, 0, 1, 1, px); const ms = performance.now() - n; if (i || ms > 150) best = Math.min(best, ms); if (ms > 150 && i) break; }
+    const s = new T.Scene(), c = new T.Camera(), t = new T.WebGLRenderTarget(512, 512), px = new Uint8Array(4), m = new T.ShaderMaterial({ depthTest: false, uniforms: { a: { value: 0 } }, vertexShader: 'void main(){gl_Position=vec4(position.xy*2.,0.,1.);}', fragmentShader: 'uniform float a;void main(){vec2 p=gl_FragCoord.xy*.01+a;float s=0.;for(int i=0;i<40;i++){p=fract(p*1.37+p.yx*.61+.13);s+=p.x*p.y;}gl_FragColor=vec4(fract(s));}' }), q = new T.Mesh(new T.PlaneGeometry(1, 1), m); q.frustumCulled = false; s.add(q); R.setRenderTarget(t);
+    let best = 1e9; for (let i = 0; i < 7; i++) { m.uniforms.a.value = i; const n = performance.now(); for (let k = 0; k < 8; k++) R.render(s, c); R.readRenderTargetPixels(t, 0, 0, 1, 1, px); const ms = performance.now() - n; if (i || ms > 150) best = Math.min(best, ms); if (ms > 150 && i) break; }
     R.setRenderTarget(null); t.dispose(); m.dispose(); q.geometry.dispose(); probe.ms = best; return best < 3.2 ? 0 : best < 7 ? 1 : best < 16 ? 2 : best < 40 ? 3 : 4; }
-  const asked = new URLSearchParams(location.search).get('q'); let qi = asked ? +asked : kept.v === 6 ? max(kept.q - 1, probe()) : probe(); if (!asked && phone) qi = max(qi, 2); qi = min(5, max(0, qi | 0)); OPT.lite = !!STEPS[qi].lite; RU.uLt.value = OPT.lite ? 1 : 0;
+  const asked = new URLSearchParams(location.search).get('q'); let qi = asked ? +asked : kept.v === 6 && Date.now() - kept.t < 6e8 ? kept.q : probe(); if (!asked && phone) qi = max(qi, 2); qi = min(5, max(0, qi | 0)); let full = false;   // the island opens with the small materials, upgrade() builds the rich ones in the background
   const ratio = () => min(devicePixelRatio, phone ? 1.6 : 2, Math.sqrt(STEPS[qi].px / (innerWidth * innerHeight))); R.setPixelRatio(ratio());
   // the browser can take the graphics chip away (sleep, too little memory): start again with a lighter picture, once
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); try { if (sessionStorage.getItem('smati-lost')) return UI.noWorld(); sessionStorage.setItem('smati-lost', 1); } catch (e) { return UI.noWorld(); } keep_(min(5, qi + 2)); location.reload(); });
@@ -40,6 +40,7 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD }
 
   // ---------- light and sky ----------
   const hemi = new T.HemisphereLight(0xc89ad6, 0x7a4430, .55); scene.add(hemi);
+  const HEM = [hemi.color.clone(), hemi.groundColor.clone()], skyLight = k => { hemi.intensity = 1; hemi.color.copy(HEM[0]).multiplyScalar(k); hemi.color.r += 1; hemi.color.g += 1; hemi.color.b += 1; hemi.groundColor.copy(HEM[1]).multiplyScalar(k); hemi.groundColor.r += .246; hemi.groundColor.g += .246; hemi.groundColor.b += .246; }; skyLight(.55);
   const sun = new T.DirectionalLight(0xffa65f, 9.4); sun.castShadow = true;
   sun.shadow.mapSize.set(...(qi > 1 ? [1024, 1024] : [2048, 2048])); if (qi === 5) sun.castShadow = false;
   Object.assign(sun.shadow.camera, { left: -50, right: 50, top: 27, bottom: -20, near: 5, far: 260 });
@@ -47,7 +48,11 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD }
   const SUN = SD.clone().multiplyScalar(130);
   const sky = new T.Mesh(new T.SphereGeometry(700, 32, 20), skyMat()); scene.add(sky);
 
-  { const es = new T.Scene(), w = RU.uW.value; RU.uW.value = 0; es.add(new T.Mesh(new T.SphereGeometry(50, 32, 20), skyMat())); const gr = new T.Mesh(new T.CircleGeometry(49, 24), new T.MeshBasicMaterial({ color: 0x6b4632 })); gr.rotation.x = -PI / 2; gr.position.y = -3; es.add(gr); const pm = new T.PMREMGenerator(R); scene.environment = pm.fromScene(es, .02).texture; scene.environmentIntensity = .36; pm.dispose(); RU.uW.value = w; }
+  scene.environmentIntensity = .36;
+  // reflections of the sky, for the rich materials only. Its shaders are built beside the page first
+  async function reflections() { const es = new T.Scene(), pm = new T.PMREMGenerator(R), m = skyMat(); es.add(new T.Mesh(new T.SphereGeometry(50, 32, 20), m)); const gr = new T.Mesh(new T.CircleGeometry(49, 24), new T.MeshBasicMaterial({ color: 0x6b4632 })); gr.rotation.x = -PI / 2; gr.position.y = -3; es.add(gr);
+    try { pm._setSize(256); const rt = pm._allocateTargets(), b = new T.Mesh(new T.PlaneGeometry(1, 1), pm._blurMaterial), bs = new T.Scene(); bs.add(b); rt.dispose(); R.setRenderTarget(look_.M); const a = [R.compileAsync(bs, cam), R.compileAsync(es, cam)]; R.setRenderTarget(null); await Promise.all(a); } catch (e) { R.setRenderTarget(null); }
+    const w = RU.uW.value; RU.uW.value = 0; scene.environment = pm.fromScene(es, .02).texture; pm.dispose(); RU.uW.value = w; }
 
   // ---------- static builder: everything that never moves becomes one mesh ----------
   const P = [], N = [], C = [], col = new T.Color(), M0 = new T.Matrix4(), v3 = V(0, 0, 0), n3 = new T.Matrix3();
@@ -169,7 +174,7 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD }
   performance.mark('land');
   const load = new T.LoadingManager(), tex = new T.TextureLoader(load), spin = [];
   let ready = 0;
-  UI.load(.82, 'Building the island'); load.onProgress = (u, n, t) => UI.load(.82 + .14 * n / t);
+  UI.load(.82, 'Building the island'); load.onProgress = (u, n, t) => UI.load(.82 + .08 * n / t);
   const lam = (c, o, k = 0) => real(new T.MeshStandardMaterial({ color: c, roughness: .62, ...o }), { local: true, lite: phone, kind: k });
   function sign(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; const go = () => { const g = c.getContext('2d'); if (RTL) g.direction = 'rtl'; draw(g, w, h); t.needsUpdate = true; }; go(); if (document.fonts) document.fonts.load('60px Lalezar', RTL ? 'aعب' : 'a').then(go).catch(() => {}); return t; }
   const fit = (g, s, w, size) => { do { g.font = `${size}px Lalezar, sans-serif`; size -= 4; } while (g.measureText(s).width > w && size > 10); };
@@ -305,7 +310,7 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD }
   cubes.forEach((c, i) => { Object.assign(c, { x: c.hx, y: c.hy, z: c.hz, vx: 0, vy: 0, vz: 0, r: new T.Euler(), w: [0, 0, 0], live: 0, t: 0 }); blocks.setColorAt(i, col.set('#d8321f')); blocks.setMatrixAt(i, mat(c.x, c.y, c.z)); });
 
   // ---------- ball ----------
-  const ball = mesh(new T.SphereGeometry(.85, 20, 14), new T.MeshStandardMaterial({ roughness: .5, map: (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#1b2438'; for (let y = 0; y < 4; y++) for (let x = 0; x < 6; x++) { g.beginPath(); for (let k = 0; k < 5; k++) g.lineTo(x * 43 + (y % 2 ? 21 : 0) + cos(k * 1.257) * 11, y * 34 + 14 + sin(k * 1.257) * 10); g.fill(); } const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })() }), 34, .85, 5); scene.add(ball);
+  const ball = mesh(new T.SphereGeometry(.85, 20, 14), real(new T.MeshStandardMaterial({ roughness: .5, map: (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#1b2438'; for (let y = 0; y < 4; y++) for (let x = 0; x < 6; x++) { g.beginPath(); for (let k = 0; k < 5; k++) g.lineTo(x * 43 + (y % 2 ? 21 : 0) + cos(k * 1.257) * 11, y * 34 + 14 + sin(k * 1.257) * 10); g.fill(); } const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })() }), { local: true, lite: true, kind: 0 }), 34, .85, 5); scene.add(ball);
   const bv = V(0, 0, 0); let goalAt = -9;
 
   // ---------- moving grass ----------
@@ -349,7 +354,7 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD }
   // ---------- night ----------
   let night = 0, nightTo = 0; const dayC = new T.Color(0xffa65f), moonC = new T.Color(0x8fa8ff);
   const pools = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(.35, '#8a8a8a'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); const q = new T.PlaneGeometry(1, 1); q.rotateX(-PI / 2); const m = new T.InstancedMesh(q, new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), color: 0xffa94d, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false }), lamps.length + STOPS.length); lamps.forEach(([x, z, a], i) => m.setMatrixAt(i, mat(x + sin(a) * 1.6, .19, z + cos(a) * 1.6, 0, 0, 0, 13))); STOPS.forEach((s, i) => { const [x, z] = s.w(0, 5); m.setMatrixAt(lamps.length + i, mat(x, .2, z, s.ry, 0, 0, 26, 1, 17)); }); m.visible = false; m.renderOrder = 1; scene.add(m); return m; })();
-  function nightStep(dt) { if (night === nightTo && nightStep.done) return; nightStep.done = night === nightTo; night += Math.sign(nightTo - night) * min(abs(nightTo - night), dt * .8); const n = night * night * (3 - 2 * night); RU.uN.value = n; sun.color.copy(dayC).lerp(moonC, n); sun.intensity = 9.4 + (1.5 - 9.4) * n; hemi.intensity = .55 + (.2 - .55) * n; scene.environmentIntensity = .36 + (.06 - .36) * n; pools.material.opacity = n * .62; pools.visible = n > .02; }
+  function nightStep(dt) { if (night === nightTo && nightStep.done) return; nightStep.done = night === nightTo; night += Math.sign(nightTo - night) * min(abs(nightTo - night), dt * .8); const n = night * night * (3 - 2 * night); RU.uN.value = n; sun.color.copy(dayC).lerp(moonC, n); sun.intensity = 9.4 + (1.5 - 9.4) * n; skyLight(.55 + (.2 - .55) * n); scene.environmentIntensity = .36 + (.06 - .36) * n; pools.material.opacity = n * .62; pools.visible = n > .02; }
   UI.night = on => { nightTo = (on === undefined ? !nightTo : on) ? 1 : 0; if (nightTo && toy) UI.look(false); const b = document.getElementById('nightB'); b.setAttribute('aria-pressed', !!nightTo); b.querySelector('span').textContent = tr_(nightTo ? 'Day' : 'Night'); b.setAttribute('aria-label', tr_(nightTo ? 'Day' : 'Night')); };
   document.getElementById('nightB').onclick = e => { UI.night(); e.currentTarget.blur(); };
 
@@ -422,18 +427,19 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD }
   // ---------- picture finish, effects, sound (from the MajdiLab kit) ----------
   const LOOKNOW = { sp: 0, amb: 0, ex: .92, con: .34, sat: 1.16, sh: '#4a2458', shK: .2, hi: '#ffe2b4', hiK: .1, bl: .36, th: 1.15, blur: .12, vig: .2, rays: .3, rayC: '#ffc890' };
   performance.mark('objects');
-  const look_ = new Look(R, scene, cam, { look: LOOKNOW, quality: STEPS[qi].look, gradeOnly: true }); look_.focus = car.position;
+  const look_ = new Look(R, scene, cam, { look: LOOKNOW, quality: qi === 5 ? 'tiny' : 'half', gradeOnly: true }); look_.focus = car.position;
   look_.U.uW = RU.uW;
   const sunP = V(0, 0, 0);
   let nf = 0; R.shadowMap.autoUpdate = false;
   const draw = () => { const sh = STEPS[qi].sh; R.shadowMap.needsUpdate = sh > 0 && nf++ % sh === 0; lod(cam.position.x, cam.position.z); R.getDrawingBufferSize(RU.uRes.value); const real_ = RU.uW.value < 1; clouds.visible = RU.uW.value > 0; sunP.copy(SD).multiplyScalar(400).add(cam.position).project(cam); const ahead = sunP.z < 1 && abs(sunP.x) < 1.6 && real_; look_.cur.rx = sunP.x * .5 + .5; look_.cur.ry = sunP.y * .5 + .5; look_.cur.rays = ahead ? .30 * (1 - night) : 0; look_.focus = car.position;
     { const f = grass.U.uGs.value * .36, a = atan2(cl.x - cp.x, cl.z - cp.z); grass.U.uGc.value.set(cam.position.x + sin(a) * f, cam.position.z + cos(a) * f); grass.U.uCarG.value.set(S.x, S.z, S.y); grass.visible = STEPS[qi].grass > 0; grass.geometry.instanceCount = Math.ceil(grass.all * STEPS[qi].grass); grass.U.uGs.value = 50 + 42 * STEPS[qi].grass; }
-    river.U.uCar.value.set(S.x, S.z, abs(S.z - FORD[0]) < 9 ? min(1, abs(S.v) / 8) : 0, 0); river.mirror(cam, real_ && qi < 1 && abs(cam.position.z - FORD[0]) < 40, [dust]); look_.draw(); };
+    river.U.uCar.value.set(S.x, S.z, abs(S.z - FORD[0]) < 9 ? min(1, abs(S.v) / 8) : 0, 0); river.mirror(cam, real_ && full && qi < 1 && abs(cam.position.z - FORD[0]) < 40, [dust]); look_.draw(); };
   // Measures the time between frames. Slow: lighter picture, two or three steps at once when it is very slow. The change is made before a frame is drawn, never after it, or the page behind shows for a moment.
-  let qn = 0, qt = 0, qb = 0, next = -1;
-  function pace(ms) { if (ms > 1500) return; qt += ms; qn++; const a = qt / qn; if (qn < (a > 60 ? 6 : a > 34 ? 16 : 50)) return; qn = qt = 0; if (a > 21 && qi < 5) { if (a < 34 && ++qb < 2) return; qb = 0; next = min(5, qi + (a > 90 ? 3 : a > 45 ? 2 : 1)); } else { qb = 0; if (!asked) keep_(qi); } }
-  function setQ(q) { qi = q; next = -1; const Q = STEPS[q]; RU.uLt.value = Q.lite ? 1 : 0; R.setPixelRatio(ratio()); size = ''; look_.quality(Q.look); resize(); lodX = 1e9; if (q > 1 && sun.shadow.mapSize.x > 1024) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } if (!asked) keep_(q); }
-  const vfx = makeVfx({ later: true, scene, camera: cam, renderer: R, floor: (x, z) => ground(x, z), cheap: phone, gain: 1.2, unit: 1.6 });
+  let qn = 0, qt = 0, qb = 0, next = -1, busy = false;
+  function pace(ms) { if (busy || ms > 1500) { qn = qt = 0; return; } qt += ms; qn++; const a = qt / qn; if (qn < (a > 60 ? 6 : a > 34 ? 16 : 50)) return; qn = qt = 0; if (a > 21 && qi < 5) { if (a < 34 && ++qb < 2) return; qb = 0; next = min(5, qi + (a > 90 ? 3 : a > 45 ? 2 : 1)); } else { qb = 0; if (!asked) keep_(qi); } }
+  const dress = rich => scene.traverse(o => { const u = o.material?.userData, m = u && (rich ? u.rich : u.twin); if (m) o.material = m; });
+  function setQ(q) { qi = q; next = -1; const Q = STEPS[q]; dress(full && !Q.lite); R.setPixelRatio(ratio()); size = ''; look_.quality(full || q === 5 ? Q.look : 'half'); resize(); lodX = 1e9; if (q > 1 && sun.shadow.mapSize.x > 1024) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } if (!asked) keep_(q); }
+  const vfx = makeVfx({ later: true, light: false, scene, camera: cam, renderer: R, floor: (x, z) => ground(x, z), cheap: phone, gain: 1.2, unit: 1.6 });
   const A = createAudio({ pack, store: 'smati-sound', light: phone }); A.near = 14; A.far = 90; A.listen(cam); window.__A = A; A.play('motor', { vol: 0 }); A.play('sea', { vol: 0 });   // decoded now, they start with the first touch
   // ---------- music: calm tune from recorded instruments, loaded after the island is ready ----------
   let musicOn = true; try { musicOn = localStorage.getItem('smati-music') !== 'off'; } catch (e) {} const musicB = document.getElementById('musicB'), MV = .85; let songOK = null;
@@ -608,14 +614,30 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, OPT, SUN as SD }
   function begin() { mode = 'drive'; music(); turnK = calm ? 9 : .6; if (calm) snap = true; document.body.classList.add('drive'); btn.blur(); UI.hint(tr_(phone ? 'Drag to drive, or open the map and the car goes there itself.' : 'Arrow keys or WASD to drive. Press M for the map and the car goes there itself.'), 9000); }
   music(); btn.onclick = begin;
   // the loading screen goes away only after the island has really been drawn, so nobody sees an empty page
-  let shown = false;
-  const on = () => { if (ready++) return; performance.mark('built'); UI.load(.97, 'Almost ready'); let n = 0;
+  let shown = false, later = []; const nap = ms => new Promise(r => setTimeout(r, ms));
+  // waits for the shaders without blocking the page, and moves the loading bar
+  async function built(limit, tell) { const t = performance.now(); for (;;) { const l = R.info.programs, k = l.filter(p => p.isReady()).length; tell?.(k / l.length, performance.now() - t); if (k === l.length) return true; if (performance.now() - t > limit) return false; await nap(60); } }
+  const par = !!R.getContext().getExtension('KHR_parallel_shader_compile');   // the browser can build shaders beside the page
+  // one shader after the other, so driving stays smooth meanwhile
+  async function upgrade(quick) { const ok = () => !STEPS[qi].lite; performance.mark('u0'); { R.setRenderTarget(look_.M); R.compile(scene, cam); R.setRenderTarget(null); await built(60000); } if (!ok()) return;
+    await reflections(); const seen = new Set(), todo = []; scene.traverse(o => { const m = o.material?.userData?.rich, k = m && m.uuid + !!o.isInstancedMesh + o.receiveShadow; if (m && !seen.has(k)) { seen.add(k); todo.push([o, m]); } });
+    if (quick) { dress(true); R.setRenderTarget(look_.M); R.compile(scene, cam); R.setRenderTarget(null); dress(false); const t = performance.now(); if (!await built(120000)) return; if (performance.now() - t > 600) quick = false; }
+    else for (const [o, m] of todo) { const q = o.material; o.material = m; R.setRenderTarget(look_.M); R.compile(scene, cam); R.setRenderTarget(null); o.material = q; if (!await built(120000) || !ok()) return; await nap(200); }
+    performance.mark('u2'); await look_.prepare(STEPS[qi].look, quick ? 0 : 3000); if (!ok()) return; performance.mark('u3');
+    // draw each one once where nobody sees it, so the first real frame does not stutter
+    const tiny = look_.tiny(STEPS[qi].look), c1 = cam.clone(); c1.layers.set(5); sun.layers.enable(5); hemi.layers.enable(5);
+    for (const [o, m] of todo) { const q = o.material, v = o.visible, f = o.frustumCulled, tm = R.toneMapping; o.material = m; o.visible = true; o.frustumCulled = false; o.layers.enable(5); R.toneMapping = T.NoToneMapping; R.shadowMap.needsUpdate = false; R.setRenderTarget(tiny); R.render(scene, c1); R.setRenderTarget(null); R.toneMapping = tm; o.layers.disable(5); o.visible = v; o.frustumCulled = f; o.material = q; if (!quick) await nap(50); }
+    tiny.dispose();
+    if (!ok()) return; performance.mark('rich'); full = true; setQ(qi); }
+  const on = () => { if (ready++) return; performance.mark('built'); UI.load(.90, 'Almost ready'); let n = 0;
     for (const s of STOPS) s.G.traverse(m => { if (m.isMesh && m !== s.film) { m.geometry.computeBoundingSphere(); m.updateWorldMatrix(true, false); const e = m.matrixWorld.elements, r = m.geometry.boundingSphere.radius * hypot(e[0], e[1], e[2]); if (r < 4) BITS.push({ m, r }); } });
-    const warm = () => { if (n++ < 4) { frame(.016); draw(); setTimeout(() => requestAnimationFrame(warm), 30); return; } time = 0; shown = true; performance.mark('shown'); setTimeout(() => look_.warm(), 1200); btn.disabled = el('tourB').disabled = false; UI.load(1); };
+    const warm = done => { if (n++ < 4) { frame(.016); draw(); setTimeout(() => requestAnimationFrame(() => warm(done)), 30); return; } time = 0; shown = true; performance.mark('shown'); btn.disabled = el('tourB').disabled = false; UI.load(1); done?.(); };
     // all shaders are built at the same time in the background, so the page keeps moving
-    R.setRenderTarget(look_.M); Promise.race([R.compileAsync(scene, cam).catch(() => {}), new Promise(r => setTimeout(r, 20000))]).then(() => { performance.mark('shaders'); R.setRenderTarget(null); warm(); }); };
+    // effects that nobody sees yet are left for later
+    later = scene.children.filter(o => o === clouds || o.name === 'vfx' || o === gate); later.forEach(o => scene.remove(o)); dress(false); R.setRenderTarget(look_.M); R.compile(scene, cam); R.setRenderTarget(null); later.forEach(o => scene.add(o)); const t0 = performance.now(); built(60000, (k, ms) => UI.load(.90 + .08 * k, ms > 5000 ? 'First visit takes longer' : 'Almost ready')).then(async () => { performance.mark('shaders'); const go_ = q => { busy = true; return upgrade(q).catch(e => console.warn(e)).finally(() => { busy = false; }); }, fast = par && performance.now() - t0 < 700;   // fast = the browser has saved the shaders from the last visit
+      if (fast) await Promise.race([go_(true), nap(2500)]); warm(() => { if (!fast && (par || performance.now() - t0 < 2500)) nap(2500).then(() => go_(false)); }); }); };
   performance.mark('code');
   load.onLoad = () => leafy.then(on); load.onError = () => {}; setTimeout(on, 25000);
-  window.__world = { RU, river, sun, S, frame, render: draw, vfx, look: look_, R, scene, cam, pace, q: () => qi, setQ, probe, LOD, live, near_, smash, bump, shove, el0, begin, STOPS, GATES, pads, traffic, grass, hgt, way, race: () => race, hits, info: () => R.info.render, key };
+  window.__world = { RU, river, sun, S, frame, render: draw, vfx, look: look_, R, scene, cam, pace, q: () => qi, setQ, upgrade: () => upgrade(), probe, LOD, live, near_, smash, bump, shove, el0, begin, STOPS, GATES, pads, traffic, grass, hgt, way, race: () => race, hits, info: () => R.info.render, key };
   requestAnimationFrame(loop);
 })();

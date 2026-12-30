@@ -9,6 +9,7 @@ const WORDS = {
   '6+ years: Steam, mobile and web games': ['6 ans et plus : jeux Steam, mobile et web', 'أكثر من 6 سنوات: ألعاب Steam وموبايل وويب'],
   'Loading the island': ['Chargement de l’île', 'جارٍ تحميل الجزيرة'],
   'Building the island': ['Construction de l’île', 'جارٍ بناء الجزيرة'],
+  'First visit takes longer': ['La première visite est plus longue', 'الزيارة الأولى تأخذ وقتًا أطول'],
   'Almost ready': ['Presque prêt', 'لحظات ونبدأ'],
   'Start driving': ['Démarrer', 'ابدأ القيادة'],
   'Arrow keys or WASD': ['Flèches du clavier', 'أسهم لوحة المفاتيح'],
