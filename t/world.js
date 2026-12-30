@@ -1,13 +1,13 @@
 // The island: scene, props, car physics, autopilot and camera. Three.js r170.
 import * as THREE from './three.module.min.js';
-import { Look } from './look.js?v=1798591036';
-import { makeVfx } from './vfx.js?v=1798591036';
+import { Look } from './look.js?v=1798591168';
+import { makeVfx } from './vfx.js?v=1798591168';
 import { createAudio } from './audio.js?v=4';
 import pack from './pack.js';
-import CAR from './car.js?v=1798591036';
+import CAR from './car.js?v=1798591168';
 import MODELS, { PALETTE } from './models.js';
 import PLANTS, { PLANTPAL } from './plants.js';
-import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from './real.js?v=1798591036';
+import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from './real.js?v=1798591168';
 (() => {
   performance.mark('begin');
   const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z), PI = Math.PI;
@@ -620,7 +620,11 @@ import { real, kindOf, cloudMat, skyMat, seaMat, makeRiver, RU, SUN as SD } from
   // one shader after the other, so driving stays smooth meanwhile
   async function upgrade() { const ok = () => !STEPS[qi].lite; performance.mark('u0'); for (const o of later) if (o) { R.setRenderTarget(look_.M); R.compile(o, cam, scene); R.setRenderTarget(null); await built(60000); } if (!ok()) return;
     await reflections(); const seen = new Set(), todo = []; scene.traverse(o => { const m = o.material?.userData?.rich, k = m && m.uuid + !!o.isInstancedMesh + o.receiveShadow; if (m && !seen.has(k)) { seen.add(k); todo.push([o, m]); } });
-    for (const [o, m] of todo) { const q = o.material; o.material = m; R.setRenderTarget(look_.M); R.compile(o, cam, scene); R.setRenderTarget(null); o.material = q; if (!await built(120000) || !ok()) return; await nap(30); }
+    const tiny = look_.tiny(STEPS[qi].look), c1 = cam.clone(); c1.layers.set(5); sun.layers.enable(5); hemi.layers.enable(5);
+    for (const [o, m] of todo) { const q = o.material; o.material = m; R.setRenderTarget(look_.M); R.compile(o, cam, scene); R.setRenderTarget(null); o.material = q; if (!await built(120000) || !ok()) return; await nap(20);
+      // draw it once where nobody sees it, so its first real frame does not stutter
+      const v = o.visible, f = o.frustumCulled, tm = R.toneMapping; o.material = m; o.visible = true; o.frustumCulled = false; o.layers.enable(5); R.toneMapping = T.NoToneMapping; R.shadowMap.needsUpdate = false; R.setRenderTarget(tiny); R.render(scene, c1); R.setRenderTarget(null); R.toneMapping = tm; o.layers.disable(5); o.visible = v; o.frustumCulled = f; o.material = q; await nap(20); }
+    tiny.dispose();
     performance.mark('u2'); await look_.prepare(STEPS[qi].look); if (!ok()) return; performance.mark('rich'); full = true; setQ(qi); }
   const on = () => { if (ready++) return; performance.mark('built'); UI.load(.90, 'Almost ready'); let n = 0;
     for (const s of STOPS) s.G.traverse(m => { if (m.isMesh && m !== s.film) { m.geometry.computeBoundingSphere(); m.updateWorldMatrix(true, false); const e = m.matrixWorld.elements, r = m.geometry.boundingSphere.radius * hypot(e[0], e[1], e[2]); if (r < 4) BITS.push({ m, r }); } });
